@@ -324,14 +324,14 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1a2332]/60 p-3 sm:p-4 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-[#1a2332]/60 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="unified-preclass-title"
     >
-      <div className="blueprint-card max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-4 sm:p-6">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-2 border-b border-[#dcd4c3] pb-3">
+      <div className="blueprint-card flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl sm:max-h-[92vh] sm:rounded-2xl">
+        {/* Sticky Header */}
+        <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[#dcd4c3] bg-[#fdfbf7] px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0d9488]/15 text-[#0f766e]">
               <ClipboardCheck className="h-5 w-5" />
@@ -352,11 +352,14 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="關閉課前提問單"
-            className="rounded-lg p-1 text-[#4e5b6e] hover:bg-[#efeae0]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#4e5b6e] hover:bg-[#efeae0]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Scrollable Body */}
+        <div className="thin-scroll flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-5">
 
         {/* 6-Chapter Progress Strip */}
         <div className="mt-3 rounded-xl border border-[#dcd4c3] bg-[#fdfbf7] p-3">
@@ -463,7 +466,7 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
               onChange={(e) =>
                 onUpdateSubmissionMeta({ cohortCode: e.target.value.toUpperCase() })
               }
-              className={`w-full rounded-lg border bg-[#fdfbf7] px-3 py-2 font-mono text-xs outline-none ${
+              className={`w-full rounded-lg border bg-[#fdfbf7] px-3 py-2 font-mono text-base outline-none md:text-xs ${
                 !progress.cohortCode
                   ? 'border-[#dcd4c3]'
                   : isCodeValid
@@ -502,7 +505,7 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
               placeholder="例如：還是不太確定 Pusher 跟單純無力側倒在 SCP 評估的差別，或是坐到站足位怎麼寫進 Problem..."
               value={progress.preClassQ1}
               onChange={(e) => onUpdateSubmissionMeta({ preClassQ1: e.target.value })}
-              className="w-full rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-xs text-[#1a2332] outline-none focus:border-[#0d9488]"
+              className="w-full rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-base text-[#1a2332] outline-none focus:border-[#0d9488] md:text-xs"
             />
           </div>
 
@@ -556,7 +559,7 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
               }
               value={progress.preClassQ2}
               onChange={(e) => onUpdateSubmissionMeta({ preClassQ2: e.target.value })}
-              className="w-full rounded-lg border border-[#dcd4c3] bg-white px-3 py-2 text-xs text-[#1a2332] outline-none focus:border-[#0d9488]"
+              className="w-full rounded-lg border border-[#dcd4c3] bg-white px-3 py-2 text-base text-[#1a2332] outline-none focus:border-[#0d9488] md:text-xs"
             />
           </div>
         </div>
@@ -578,8 +581,10 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece5d5] pt-3">
+        </div>
+
+        {/* Sticky Footer Action Buttons */}
+        <div className="safe-bottom shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-[#dcd4c3] bg-[#fdfbf7] px-4 py-3 sm:px-6">
           <div className="text-xs text-[#4e5b6e]">
             {teacherUnlocked && !hasGasConfigured && (
               <button
@@ -592,11 +597,11 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <button
               type="button"
               onClick={handleCopyStructured}
-              className="flex items-center gap-1.5 rounded-xl border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-xs font-bold text-[#1a2332] hover:bg-[#efeae0]"
+              className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] px-3 py-2 text-xs font-bold text-[#1a2332] hover:bg-[#efeae0] sm:flex-none"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>{copied ? '已複製紀錄！' : '複製結構化紀錄'}</span>
@@ -604,7 +609,7 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
             <button
               type="button"
               onClick={handleDownloadPngPass}
-              className="flex items-center gap-1.5 rounded-xl border border-[#1a2332] bg-[#fdfbf7] px-3 py-2 text-xs font-bold text-[#1a2332] hover:bg-[#efeae0]"
+              className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1a2332] bg-[#fdfbf7] px-3 py-2 text-xs font-bold text-[#1a2332] hover:bg-[#efeae0] sm:flex-none"
             >
               <Download className="h-3.5 w-3.5" />
               <span>下載 PNG 總通關卡</span>
@@ -613,7 +618,7 @@ export const PreClassQuestionModal: React.FC<PreClassQuestionModalProps> = ({
               type="button"
               disabled={isSubmitting}
               onClick={handlePrimarySubmit}
-              className="flex items-center gap-1.5 rounded-xl bg-[#0d9488] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0f766e] disabled:opacity-60"
+              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#0d9488] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0f766e] disabled:opacity-60 sm:w-auto"
             >
               {isSubmitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

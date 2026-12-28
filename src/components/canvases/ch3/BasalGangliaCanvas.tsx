@@ -100,7 +100,7 @@ export const BasalGangliaCanvas: React.FC<BasalGangliaCanvasProps> = ({
 
       {/* State Buttons + External Cue Bypass Switch */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-        <div className="grid grid-cols-3 gap-1.5 sm:col-span-8">
+        <div className="grid grid-cols-1 gap-1.5 sm:col-span-8 sm:grid-cols-3">
           {(['normal', 'pd_hypo', 'hyperkinetic'] as BgLoopState[]).map((sid) => {
             const active = bgState === sid;
             return (

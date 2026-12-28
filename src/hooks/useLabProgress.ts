@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type {
   ChallengeAnswerRecord,
   ChapterId,
+  FontScale,
   LabProgressState,
   LanguageMode,
   LearnerRole,
@@ -28,6 +29,7 @@ const DEFAULT_STATE: LabProgressState = {
   googleFormPrefillTemplate: '',
   instructorMode: false,
   languageMode: 'bilingual',
+  fontScale: 'normal',
 };
 
 function loadInitialState(): LabProgressState {
@@ -75,6 +77,10 @@ function loadInitialState(): LabProgressState {
           parsed.chapterNotes && typeof parsed.chapterNotes === 'object'
             ? parsed.chapterNotes
             : {},
+        fontScale:
+          parsed.fontScale === 'large' || parsed.fontScale === 'xlarge'
+            ? parsed.fontScale
+            : 'normal',
       };
     } else {
       const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
@@ -124,6 +130,7 @@ function loadInitialState(): LabProgressState {
           googleFormPrefillTemplate: legacy.googleFormPrefillTemplate ?? '',
           instructorMode: legacy.instructorMode ?? false,
           languageMode: legacy.languageMode ?? 'bilingual',
+          fontScale: 'normal',
         };
       }
     }
@@ -154,6 +161,12 @@ export function useLabProgress() {
     }
   }, [state]);
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.fontScale = state.fontScale;
+    }
+  }, [state.fontScale]);
+
   const setActiveChapter = useCallback((activeChapter: ChapterId) => {
     setState((prev) => ({ ...prev, activeChapter }));
   }, []);
@@ -170,6 +183,10 @@ export function useLabProgress() {
 
   const setLanguageMode = useCallback((languageMode: LanguageMode) => {
     setState((prev) => ({ ...prev, languageMode }));
+  }, []);
+
+  const setFontScale = useCallback((fontScale: FontScale) => {
+    setState((prev) => ({ ...prev, fontScale }));
   }, []);
 
   const setLearnerRole = useCallback((learnerRole: LearnerRole) => {
@@ -284,6 +301,7 @@ export function useLabProgress() {
       ...DEFAULT_STATE,
       activeChapter: prev.activeChapter,
       languageMode: prev.languageMode,
+      fontScale: prev.fontScale,
       instructorMode: prev.instructorMode,
       googleFormPrefillTemplate: prev.googleFormPrefillTemplate,
     }));
@@ -294,6 +312,7 @@ export function useLabProgress() {
     setActiveChapter,
     setActiveLesson,
     setLanguageMode,
+    setFontScale,
     setLearnerRole,
     toggleInstructorMode,
     setInstructorMode,

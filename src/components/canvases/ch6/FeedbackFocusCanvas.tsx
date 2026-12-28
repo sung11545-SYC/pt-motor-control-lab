@@ -156,16 +156,34 @@ export const FeedbackFocusCanvas: React.FC<FeedbackFocusCanvasProps> = ({
                 <span>外在回饋頻率 (Feedback Frequency)</span>
                 <span className="font-mono text-[#4f46e5]">{feedbackFreqPct}%</span>
               </div>
-              <input
-                type="range"
-                min={10}
-                max={100}
-                step={5}
-                value={feedbackFreqPct}
-                onChange={(e) => onChangeFeedbackFreq(Number(e.target.value))}
-                className="w-full accent-[#0d9488]"
-                aria-label="External feedback frequency percentage"
-              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="降低回饋頻率"
+                  onClick={() => onChangeFeedbackFreq(Math.max(10, feedbackFreqPct - 5))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  step={5}
+                  value={feedbackFreqPct}
+                  onChange={(e) => onChangeFeedbackFreq(Number(e.target.value))}
+                  className="w-full accent-[#0d9488]"
+                  aria-label="External feedback frequency percentage"
+                />
+                <button
+                  type="button"
+                  aria-label="提高回饋頻率"
+                  onClick={() => onChangeFeedbackFreq(Math.min(100, feedbackFreqPct + 5))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  +
+                </button>
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"

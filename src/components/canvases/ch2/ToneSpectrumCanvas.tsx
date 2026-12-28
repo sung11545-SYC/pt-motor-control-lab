@@ -215,15 +215,33 @@ export const ToneSpectrumCanvas: React.FC<ToneSpectrumCanvasProps> = ({
               {velocity < 35 ? '慢速 (測試靜態長度)' : velocity < 70 ? '中速' : '快速 (誘發牽張反射)'}
             </span>
           </div>
-          <input
-            type="range"
-            min={10}
-            max={100}
-            step={5}
-            value={velocity}
-            onChange={(e) => onChangeVelocity(Number(e.target.value))}
-            className="w-full accent-[#0d9488]"
-          />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="降低牽拉速度"
+              onClick={() => onChangeVelocity(Math.max(10, velocity - 5))}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              step={5}
+              value={velocity}
+              onChange={(e) => onChangeVelocity(Number(e.target.value))}
+              className="w-full accent-[#0d9488]"
+            />
+            <button
+              type="button"
+              aria-label="提高牽拉速度"
+              onClick={() => onChangeVelocity(Math.min(100, velocity + 5))}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+            >
+              +
+            </button>
+          </div>
 
           <svg viewBox="0 0 350 175" className="w-full" aria-label="Tone Resistance Curve">
             <rect x="4" y="4" width="342" height="167" rx="10" fill="#f7f4ec" stroke="#e6dfce" />

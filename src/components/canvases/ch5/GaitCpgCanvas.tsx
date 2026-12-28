@@ -77,15 +77,33 @@ export const GaitCpgCanvas: React.FC<GaitCpgCanvasProps> = ({
                 <span className="text-[#1a2332]">1. 終末站立期髖伸展（Ia 牽張觸發 ≥ 10°）</span>
                 <span className={hipOk ? 'text-[#0d9488]' : 'text-[#dc2626]'}>{hipExtDeg}°</span>
               </div>
-              <input
-                type="range"
-                min={-5}
-                max={18}
-                step={1}
-                value={hipExtDeg}
-                onChange={(e) => onChangeHipExt(Number(e.target.value))}
-                className="w-full accent-[#0d9488]"
-              />
+              <div className="mt-1.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="減少髖伸展角度"
+                  onClick={() => onChangeHipExt(Math.max(-5, hipExtDeg - 1))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  min={-5}
+                  max={18}
+                  step={1}
+                  value={hipExtDeg}
+                  onChange={(e) => onChangeHipExt(Number(e.target.value))}
+                  className="w-full accent-[#0d9488]"
+                />
+                <button
+                  type="button"
+                  aria-label="增加髖伸展角度"
+                  onClick={() => onChangeHipExt(Math.min(18, hipExtDeg + 1))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  +
+                </button>
+              </div>
             </div>
 
             <div>
@@ -93,15 +111,33 @@ export const GaitCpgCanvas: React.FC<GaitCpgCanvasProps> = ({
                 <span className="text-[#1a2332]">2. 患側足卸載轉移比例（Ib GTO 釋放 ≥ 75%）</span>
                 <span className={unloadOk ? 'text-[#0d9488]' : 'text-[#dc2626]'}>{unloadingPct}%</span>
               </div>
-              <input
-                type="range"
-                min={30}
-                max={95}
-                step={5}
-                value={unloadingPct}
-                onChange={(e) => onChangeUnloading(Number(e.target.value))}
-                className="w-full accent-[#4f46e5]"
-              />
+              <div className="mt-1.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="減少足卸載比例"
+                  onClick={() => onChangeUnloading(Math.max(30, unloadingPct - 5))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  min={30}
+                  max={95}
+                  step={5}
+                  value={unloadingPct}
+                  onChange={(e) => onChangeUnloading(Number(e.target.value))}
+                  className="w-full accent-[#4f46e5]"
+                />
+                <button
+                  type="button"
+                  aria-label="增加足卸載比例"
+                  onClick={() => onChangeUnloading(Math.min(95, unloadingPct + 5))}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+                >
+                  +
+                </button>
+              </div>
             </div>
 
             <svg viewBox="0 0 330 140" className="w-full" aria-label="Spinal CPG Swing Gate">

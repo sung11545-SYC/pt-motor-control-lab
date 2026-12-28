@@ -14,6 +14,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { ASSESSMENT_TOOLS } from '../data/assessments';
+import { CollapsibleSection } from './CollapsibleSection';
 import type {
   AuditQuizItem,
   InspectorTab,
@@ -32,6 +33,9 @@ interface RightInspectorProps {
   lesson: LessonDefinition;
   activeTab: InspectorTab;
   onChangeTab: (tab: InspectorTab) => void;
+  mobileView?: 'learn' | 'lab' | 'quiz';
+  onSwitchToLab?: () => void;
+  onSwitchToQuiz?: () => void;
   activeActionId: string;
   onTriggerAction: (actionId: string) => void;
   signalsNode: React.ReactNode;
@@ -67,6 +71,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   lesson,
   activeTab,
   onChangeTab,
+  mobileView,
+  onSwitchToLab,
+  onSwitchToQuiz,
   activeActionId,
   onTriggerAction,
   signalsNode,
@@ -94,14 +101,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     Record<string, { pickedRow: SoapRowKey | null; pickedFix: number | null; checked: boolean }>
   >({});
 
-  // Dual-track collapsible state for UGY vs PGY
+  // Click-to-expand state for tool cards (all devices collapsed by default)
   const [expandedPgyInsight, setExpandedPgyInsight] = useState<Record<number, boolean>>({});
-  const [expandedPgyTools, setExpandedPgyTools] = useState<Record<string, boolean>>({});
-  const [expandedToolNotes, setExpandedToolNotes] = useState<Record<string, boolean>>({});
+  const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setExpandedPgyInsight({});
-    setExpandedPgyTools({});
+    setExpandedTools({});
   }, [learnerRole]);
 
   const activeAction =
@@ -246,30 +252,41 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         <div className="rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-2.5 py-2 text-[11px] text-[#4e5b6e]">
           {tText(q.targetHint, languageMode)}
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={`font-mono text-[11px] font-bold ${
               liveOk ? 'text-[#0d9488]' : 'text-[#b45309]'
             }`}
           >
-            {liveOk ? '● 左側條件已符合！' : '○ 尚未達成指定條件'}
+            {liveOk ? '● 實驗畫布條件已符合！' : '○ 尚未達成指定條件'}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              if (liveOk) {
-                onMarkQuizSolved(q.id, true, tText(q.conceptTag, 'zh'));
-                checkAllLessonSolved(q.id);
-                setLabFeedback((p) => ({ ...p, [q.id]: 'ok' }));
-              } else {
-                onMarkQuizSolved(q.id, false, tText(q.conceptTag, 'zh'));
-                setLabFeedback((p) => ({ ...p, [q.id]: 'fail' }));
-              }
-            }}
-            className="rounded-lg bg-[#1a2332] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2a384f]"
-          >
-            驗證目前實驗狀態
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!liveOk && !passed && onSwitchToLab && (
+              <button
+                type="button"
+                onClick={onSwitchToLab}
+                className="rounded-lg border border-[#0d9488]/40 bg-[#fdfbf7] px-2.5 py-1.5 text-xs font-bold text-[#0f766e] md:hidden"
+              >
+                ← 去調整實驗
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (liveOk) {
+                  onMarkQuizSolved(q.id, true, tText(q.conceptTag, 'zh'));
+                  checkAllLessonSolved(q.id);
+                  setLabFeedback((p) => ({ ...p, [q.id]: 'ok' }));
+                } else {
+                  onMarkQuizSolved(q.id, false, tText(q.conceptTag, 'zh'));
+                  setLabFeedback((p) => ({ ...p, [q.id]: 'fail' }));
+                }
+              }}
+              className="rounded-lg bg-[#1a2332] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2a384f]"
+            >
+              驗證目前實驗狀態
+            </button>
+          </div>
         </div>
         {(passed || fb === 'ok') && (
           <div className="rounded-lg border border-[#0d9488]/40 bg-[#0d9488]/12 p-2.5 text-xs leading-relaxed text-[#134e4a]">
@@ -279,24 +296,24 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {fb === 'fail' && !passed && (
           <div className="rounded-lg border border-[#dc2626]/40 bg-[#dc2626]/10 p-2 text-xs text-[#7f1d1d]">
             {q.checkKey === 'ch1_unit1_constraints'
-              ? '提示：請在左側制約沙盒選擇「中風右側偏癱 (Action↓) ＋ 端水杯行走 (Manipulation) ＋ 人潮走廊 (Open)」後再點驗證。'
+              ? '提示：請在「動手實驗」制約沙盒選擇「中風右側偏癱 (Action↓) ＋ 端水杯行走 (Manipulation) ＋ 人潮走廊 (Open)」後再點驗證。'
               : q.checkKey === 'ch2_unit1_umn_hyperreflexia'
-                ? '提示：請在左側脊髓迴路選取「④ 上運動神經元（UMN）下行抑制喪失」並將速度切換為「快速 Fast」後再點驗證。'
+                ? '提示：請在「動手實驗」脊髓迴路選取「④ 上運動神經元（UMN）下行抑制喪失」並將速度切換為「快速 Fast」後再點驗證。'
                 : q.checkKey === 'ch2_unit3_mixed_mas_prom'
-                  ? '提示：請在左側測角台選取「③ 混合型：神經高張 ＋ 次發攣縮」並點選「🐢 慢速持續 (測 PROM)」後再點驗證。'
+                  ? '提示：請在「動手實驗」測角台選取「③ 混合型：神經高張 ＋ 次發攣縮」並點選「🐢 慢速持續 (測 PROM)」後再點驗證。'
                   : q.checkKey === 'ch3_unit1_ppc_apraxia'
-                    ? '提示：請在左側大腦互動圖點選「PPC 後頂葉皮質」後再點驗證。'
+                    ? '提示：請在「動手實驗」大腦互動圖點選「PPC 後頂葉皮質」後再點驗證。'
                     : q.checkKey === 'ch3_unit2_bg_cue_bypass'
-                      ? '提示：請在左側基底核模擬器選取「PD 低動力/步態凍結」並開啟「外在線索繞道開關」後再點驗證。'
+                      ? '提示：請在「動手實驗」基底核模擬器選取「PD 低動力/步態凍結」並開啟「外在線索繞道開關」後再點驗證。'
                       : q.checkKey === 'ch5_unit1_sts_regression'
-                        ? '提示：請在左側起坐生物力學實驗室選取「中風離座卡關」並同時開啟「調高椅面 (任務退階)」與「雙腳往後收 10 cm」後再點驗證。'
+                        ? '提示：請在「動手實驗」起坐生物力學實驗室選取「中風離座卡關」並同時開啟「調高椅面 (任務退階)」與「雙腳往後收 10 cm」後再點驗證。'
                         : q.checkKey === 'ch5_unit2_cpg_gating'
-                          ? '提示：請在左側步態 CPG 實驗室將「髖伸展角度」拉至 ≥ +10° 並將「同側負重卸載」拉至 ≥ 75% 後再點驗證。'
+                          ? '提示：請在「動手實驗」步態 CPG 實驗室將「髖伸展角度」拉至 ≥ +10° 並將「同側負重卸載」拉至 ≥ 75% 後再點驗證。'
                           : q.checkKey === 'ch6_unit1_retention_crossover'
-                            ? '提示：請在左側動作學習曲線實驗室同時開啟「① 導入隨機／變異練習」與「② 遞減回饋＋外在焦點」兩項開關後再點驗證。'
+                            ? '提示：請在「動手實驗」動作學習曲線實驗室同時開啟「① 導入隨機／變異練習」與「② 遞減回饋＋外在焦點」兩項開關後再點驗證。'
                             : q.checkKey === 'ch6_unit2_practice_match'
-                              ? '提示：請在左側練習結構配置器點選「個案情境 B｜亞急性中風（目標社區）」，並配置「Random 隨機」＋「Variable 變異椅高/路面」＋「簡化整體」後再點驗證。'
-                              : '提示：請先到 TRY IT 按「加上單拐擴大 BoS」，並將下方角度滑桿拉至 +9.0°～+11.5° 再點驗證。'}
+                              ? '提示：請在「動手實驗」練習結構配置器點選「個案情境 B｜亞急性中風（目標社區）」，並配置「Random 隨機」＋「Variable 變異椅高/路面」＋「簡化整體」後再點驗證。'
+                              : '提示：請先到「動手實驗 / TRY IT」按「加上單拐擴大 BoS」，並將下方角度滑桿拉至 +9.0°～+11.5° 再點驗證。'}
           </div>
         )}
       </div>
@@ -343,6 +360,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="space-y-1.5">
+            <div className="font-mono text-[10px] font-bold text-[#4f46e5] sm:hidden">
+              ① 先點選上方題目
+            </div>
             {q.pairs.map((pair) => {
               const matched = st.matchedIds.includes(pair.id);
               const selected = st.selectedLeftId === pair.id;
@@ -373,6 +393,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           </div>
 
           <div className="space-y-1.5">
+            <div className="font-mono text-[10px] font-bold text-[#0f766e] sm:hidden">
+              ② 再點選下方對應答案
+            </div>
             {rightOrdered.map((pair) => {
               const matched = st.matchedIds.includes(pair.id);
               const isErr = st.errorPair === pair.id;
@@ -570,8 +593,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
   return (
     <aside className="blueprint-card flex flex-col overflow-hidden rounded-2xl">
-      {/* Top 4 Tabs */}
-      <div className="grid grid-cols-4 border-b border-[#dcd4c3] bg-[#f4efe4]">
+      {/* Top 4 Tabs (Tablet & Desktop ≥ md — preserved unchanged) */}
+      <div className="hidden grid-cols-4 border-b border-[#dcd4c3] bg-[#f4efe4] md:grid">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -597,6 +620,42 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           );
         })}
       </div>
+
+      {/* Mobile 2-Pill Sub-Switcher inside Learn Tab (< md) */}
+      {mobileView === 'learn' && (
+        <div className="grid grid-cols-2 border-b border-[#dcd4c3] bg-[#f4efe4] md:hidden">
+          <button
+            type="button"
+            onClick={() => onChangeTab('overview')}
+            className={`relative flex min-h-[42px] items-center justify-center gap-1.5 text-xs font-bold transition-colors ${
+              activeTab !== 'signals'
+                ? 'bg-[#fdfbf7] text-[#1a2332]'
+                : 'text-[#6c7787]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>核心重點</span>
+            {activeTab !== 'signals' && (
+              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#0d9488]" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeTab('signals')}
+            className={`relative flex min-h-[42px] items-center justify-center gap-1.5 text-xs font-bold transition-colors ${
+              activeTab === 'signals'
+                ? 'bg-[#fdfbf7] text-[#1a2332]'
+                : 'text-[#6c7787]'
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" />
+            <span>遙測與評估工具</span>
+            {activeTab === 'signals' && (
+              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#0d9488]" />
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Module Header */}
       <div className="border-b border-[#ece5d5] px-4 py-3">
@@ -710,11 +769,11 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             })()}
 
             {(lesson.references ?? []).length > 0 && (
-              <div className="space-y-2 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] p-3 text-xs">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#1a2332]">
-                  <BookOpen className="h-3.5 w-3.5 text-[#0d9488]" />
-                  <span>REFERENCES · 本單元實證文獻出處</span>
-                </div>
+              <CollapsibleSection
+                title={`本單元實證文獻出處 (${lesson.references.length} 篇)`}
+                icon={<BookOpen className="h-3.5 w-3.5 text-[#0d9488]" />}
+                bodyClassName="space-y-1.5"
+              >
                 <ul className="space-y-1.5">
                   {lesson.references.map((ref, rIdx) => (
                     <li
@@ -730,15 +789,21 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </CollapsibleSection>
             )}
 
             <button
               type="button"
-              onClick={() => onChangeTab('try')}
-              className="w-full rounded-xl bg-[#1a2332] py-2.5 text-xs font-bold tracking-wide text-[#fdfbf7] transition hover:bg-[#2a384f]"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth < 768 && onSwitchToLab) {
+                  onSwitchToLab();
+                } else {
+                  onChangeTab('try');
+                }
+              }}
+              className="min-h-[42px] w-full rounded-xl bg-[#1a2332] py-2.5 text-xs font-bold tracking-wide text-[#fdfbf7] transition hover:bg-[#2a384f]"
             >
-              前往 TRY IT 互動實驗 →
+              前往動手實驗 →
             </button>
           </div>
         )}
@@ -802,8 +867,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
             <button
               type="button"
-              onClick={() => onChangeTab('quiz')}
-              className="w-full rounded-xl border border-[#1a2332] bg-transparent py-2 text-xs font-bold text-[#1a2332] transition hover:bg-[#1a2332] hover:text-[#fdfbf7]"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth < 768 && onSwitchToQuiz) {
+                  onSwitchToQuiz();
+                } else {
+                  onChangeTab('quiz');
+                }
+              }}
+              className="min-h-[42px] w-full rounded-xl border border-[#1a2332] bg-transparent py-2 text-xs font-bold text-[#1a2332] transition hover:bg-[#1a2332] hover:text-[#fdfbf7]"
             >
               完成操作，前往 QUIZ 過關檢核 →
             </button>
@@ -818,113 +889,85 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               <div className="space-y-2 pt-1">
                 <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#7b8696]">
                   <Wrench className="h-3 w-3" />
-                  <span>LINKED CLINICAL ASSESSMENT TOOLS</span>
+                  <span>LINKED CLINICAL ASSESSMENT TOOLS（點擊展開詳細切點）</span>
                 </div>
                 {linkedTools.map((tool) => {
                   const isPgyOnly = tool.tier === 'PGY';
                   const isPgyTrack = learnerRole === 'PGY';
-                  const isExpanded = !isPgyOnly || isPgyTrack || Boolean(expandedPgyTools[tool.id]);
-
-                  if (isPgyOnly && !isExpanded) {
-                    return (
-                      <button
-                        key={tool.id}
-                        type="button"
-                        onClick={() =>
-                          setExpandedPgyTools((p) => ({ ...p, [tool.id]: true }))
-                        }
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-[#4f46e5]/40 bg-[#eef2ff]/60 px-3 py-2 text-left text-[11px] transition hover:bg-[#eef2ff]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-[#3730a3]">
-                            {tool.code}
-                          </span>
-                          <span className="text-[#4e5b6e]">
-                            PGY 進階工具 · 點擊展開切點與病歷提示
-                          </span>
-                        </div>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#4f46e5]" />
-                      </button>
-                    );
-                  }
+                  const isExpanded = Boolean(expandedTools[tool.id]);
 
                   return (
                     <div
                       key={tool.id}
-                      className={`rounded-xl border p-2.5 text-[11px] ${
-                        isPgyOnly && isPgyTrack
-                          ? 'border-[#4f46e5]/50 bg-[#eef2ff]/55'
+                      className={`overflow-hidden rounded-xl border text-[11px] transition ${
+                        isPgyOnly
+                          ? isPgyTrack
+                            ? 'border-[#4f46e5]/50 bg-[#eef2ff]/60'
+                            : 'border-dashed border-[#4f46e5]/40 bg-[#eef2ff]/45'
                           : 'border-[#dcd4c3] bg-[#fdfbf7]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-[#1a2332]">
-                          {tool.code}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${
-                              tool.tier === 'PGY'
-                                ? 'bg-[#4f46e5]/15 text-[#3730a3]'
-                                : tool.tier === 'KPT'
-                                  ? 'bg-[#0d9488]/15 text-[#0f766e]'
-                                  : 'bg-[#d97706]/15 text-[#92400e]'
-                            }`}
-                          >
-                            {tool.tier === 'BOTH' ? 'UGY / PGY' : tool.tier === 'KPT' ? 'UGY 核心' : 'PGY 進階'}
-                          </span>
-                          {isPgyOnly && !isPgyTrack && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedPgyTools((p) => ({ ...p, [tool.id]: false }))
-                              }
-                              className="text-[10px] font-semibold text-[#4f46e5] hover:underline"
-                            >
-                              收合
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <div className="mt-0.5 font-semibold text-[#334155]">
-                        {tText(tool.name, languageMode)}
-                      </div>
-                      <div className="mt-1 text-[#4e5b6e]">
-                        <strong className="text-[#1a2332]">切點：</strong>
-                        {tText(tool.cutoffs, languageMode)}
-                      </div>
-                      <div className="mt-1 rounded bg-[#f4efe4] px-2 py-1 text-[10px] text-[#1a2332]">
-                        {tText(tool.reasoningTip, languageMode)}
-                      </div>
                       <button
                         type="button"
+                        aria-expanded={isExpanded}
                         onClick={() =>
-                          setExpandedToolNotes((p) => ({
-                            ...p,
-                            [tool.id]: !p[tool.id],
-                          }))
+                          setExpandedTools((p) => ({ ...p, [tool.id]: !p[tool.id] }))
                         }
-                        className="mt-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0f766e] hover:underline"
+                        className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left transition hover:bg-[#efeae0]/40"
                       >
-                        {expandedToolNotes[tool.id] ? (
-                          <>
-                            <ChevronDown className="h-3 w-3" /> 收合族群差異備註
-                          </>
-                        ) : (
-                          <>
-                            <ChevronRight className="h-3 w-3" /> 展開族群差異與判讀備註
-                          </>
-                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono font-bold text-[#1a2332]">
+                              {tool.code}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+                                tool.tier === 'PGY'
+                                  ? 'bg-[#4f46e5]/15 text-[#3730a3]'
+                                  : tool.tier === 'KPT'
+                                    ? 'bg-[#0d9488]/15 text-[#0f766e]'
+                                    : 'bg-[#d97706]/15 text-[#92400e]'
+                              }`}
+                            >
+                              {tool.tier === 'BOTH'
+                                ? 'UGY / PGY'
+                                : tool.tier === 'KPT'
+                                  ? 'UGY 核心'
+                                  : 'PGY 進階'}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 truncate text-[11px] font-semibold text-[#334155]">
+                            {tText(tool.name, languageMode)}
+                          </div>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-bold text-[#4e5b6e]">
+                          <span>{isExpanded ? '收合' : '展開'}</span>
+                          {isExpanded ? (
+                            <ChevronDown className="h-3.5 w-3.5 text-[#0d9488]" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5 text-[#7b8696]" />
+                          )}
+                        </span>
                       </button>
-                      {expandedToolNotes[tool.id] && (
-                        <div className="mt-1 rounded border border-[#e6dfce] bg-[#fdfbf7] p-1.5 text-[10px] leading-relaxed text-[#4e5b6e]">
-                          <strong className="text-[#0f766e]">族群差異：</strong>
-                          {tText(tool.populationNote, languageMode)}
+
+                      {isExpanded && (
+                        <div className="space-y-1.5 border-t border-[#e6dfce] px-3 py-2.5">
+                          <div className="text-[#4e5b6e]">
+                            <strong className="text-[#1a2332]">切點：</strong>
+                            {tText(tool.cutoffs, languageMode)}
+                          </div>
+                          <div className="rounded bg-[#f4efe4] px-2 py-1.5 text-[11px] leading-relaxed text-[#1a2332]">
+                            {tText(tool.reasoningTip, languageMode)}
+                          </div>
+                          <div className="rounded border border-[#e6dfce] bg-[#f7f4ec] p-2 text-[11px] leading-relaxed text-[#4e5b6e]">
+                            <strong className="text-[#0f766e]">族群差異：</strong>
+                            {tText(tool.populationNote, languageMode)}
+                          </div>
+                          <div className="font-mono text-[10px] text-[#7b8696]">
+                            Ref: {tool.citation}
+                          </div>
                         </div>
                       )}
-                      <div className="mt-1 font-mono text-[9px] text-[#7b8696]">
-                        Ref: {tool.citation}
-                      </div>
                     </div>
                   );
                 })}

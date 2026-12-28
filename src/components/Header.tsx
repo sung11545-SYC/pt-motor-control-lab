@@ -10,11 +10,19 @@ import {
   Lock,
   SlidersHorizontal,
   ChevronUp,
+  ChevronDown,
   Home,
   Compass,
   ClipboardCheck,
+  Type,
 } from 'lucide-react';
-import type { ChapterId, LanguageMode, LearnerRole, LessonId } from '../types/lab';
+import type {
+  ChapterId,
+  FontScale,
+  LanguageMode,
+  LearnerRole,
+  LessonId,
+} from '../types/lab';
 
 interface HeaderProps {
   isHomeView: boolean;
@@ -24,7 +32,9 @@ interface HeaderProps {
   totalCompletedAll: number;
   totalLessonsAll: number;
   activeLesson: LessonId;
+  activeLessonIndex: number;
   languageMode: LanguageMode;
+  fontScale: FontScale;
   learnerRole: LearnerRole;
   instructorMode: boolean;
   teacherUnlocked: boolean;
@@ -33,7 +43,9 @@ interface HeaderProps {
   onGoHome: () => void;
   onOpenTour: () => void;
   onOpenPreClassSheet: () => void;
+  onOpenUnitDrawer: () => void;
   onChangeLanguage: (mode: LanguageMode) => void;
+  onChangeFontScale: (scale: FontScale) => void;
   onChangeRole: (role: LearnerRole) => void;
   onToggleInstructor: () => void;
   onOpenRoadmap: () => void;
@@ -43,6 +55,12 @@ interface HeaderProps {
   onResetProgress: () => void;
 }
 
+const FONT_SCALE_OPTIONS: Array<{ id: FontScale; label: string; short: string }> = [
+  { id: 'normal', label: '標準', short: 'A' },
+  { id: 'large', label: '放大', short: 'A+' },
+  { id: 'xlarge', label: '特大', short: 'A++' },
+];
+
 export const Header: React.FC<HeaderProps> = ({
   isHomeView,
   activeChapter,
@@ -50,7 +68,9 @@ export const Header: React.FC<HeaderProps> = ({
   totalLessons,
   totalCompletedAll,
   totalLessonsAll,
+  activeLessonIndex,
   languageMode,
+  fontScale,
   learnerRole,
   instructorMode,
   teacherUnlocked,
@@ -59,7 +79,9 @@ export const Header: React.FC<HeaderProps> = ({
   onGoHome,
   onOpenTour,
   onOpenPreClassSheet,
+  onOpenUnitDrawer,
   onChangeLanguage,
+  onChangeFontScale,
   onChangeRole,
   onToggleInstructor,
   onOpenRoadmap,
@@ -69,6 +91,17 @@ export const Header: React.FC<HeaderProps> = ({
   onResetProgress,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const cycleFontScale = () => {
+    const next: FontScale =
+      fontScale === 'normal'
+        ? 'large'
+        : fontScale === 'large'
+          ? 'xlarge'
+          : 'normal';
+    onChangeFontScale(next);
+  };
+  const currentFontMeta =
+    FONT_SCALE_OPTIONS.find((o) => o.id === fontScale) ?? FONT_SCALE_OPTIONS[0];
   const pct = isHomeView
     ? totalLessonsAll > 0
       ? Math.round((totalCompletedAll / totalLessonsAll) * 100)
@@ -106,24 +139,47 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="hidden truncate text-sm font-extrabold tracking-wider text-[#1a2332] sm:block sm:text-base">
                 PT MOTOR CONTROL LAB
               </h1>
-              <span className="text-xs font-extrabold tracking-wide text-[#1a2332] sm:hidden">
-                PT LAB
-              </span>
               {!isHomeView && (
                 <button
                   type="button"
                   onClick={onGoHome}
-                  className="inline-flex shrink-0 items-center gap-1 rounded border border-[#dcd4c3] bg-[#fdfbf7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1a2332] transition hover:border-[#0d9488] hover:text-[#0f766e]"
+                  aria-label="返回首頁"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] font-mono text-[10px] font-bold text-[#1a2332] transition hover:border-[#0d9488] hover:text-[#0f766e] md:h-auto md:w-auto md:gap-1 md:rounded md:px-2 md:py-0.5"
                   title="返回全系列總覽首頁"
                 >
-                  <Home className="h-3 w-3" />
-                  <span>首頁</span>
+                  <Home className="h-3.5 w-3.5 md:h-3 md:w-3" />
+                  <span className="hidden md:inline">首頁</span>
                 </button>
               )}
+
+              {/* Mobile compact chapter/unit button (< md) */}
+              {isHomeView ? (
+                <button
+                  type="button"
+                  onClick={onOpenRoadmap}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#0d9488]/30 bg-[#0d9488]/10 px-2.5 font-mono text-[11px] font-bold text-[#0f766e] md:hidden"
+                >
+                  <Map className="h-3.5 w-3.5" />
+                  <span>PT LAB · 6 章</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenUnitDrawer}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#0d9488]/35 bg-[#0d9488]/10 px-2.5 font-mono text-[11px] font-bold text-[#0f766e] md:hidden"
+                  title="切換本單元或章節"
+                >
+                  <span>CH {activeChapter} · {activeLessonIndex}/{totalLessons}</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {/* Tablet & Desktop roadmap button (≥ md) */}
               <button
                 type="button"
                 onClick={onOpenRoadmap}
-                className="inline-flex shrink-0 items-center gap-1 rounded bg-[#0d9488]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0f766e] transition hover:bg-[#0d9488]/22"
+                className="hidden shrink-0 items-center gap-1 rounded bg-[#0d9488]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0f766e] transition hover:bg-[#0d9488]/22 md:inline-flex"
                 title="檢視全系列 6 大自學章節地圖"
               >
                 <Map className="h-3 w-3" />
@@ -148,9 +204,9 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Mobile Compact Right Controls (< lg) */}
+        {/* Mobile/Tablet Compact Right Controls (< lg) */}
         <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
-          <div className="flex items-center gap-1 rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-2 py-1 font-mono text-[10px] font-bold text-[#1a2332]">
+          <div className="hidden items-center gap-1 rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-2 py-1 font-mono text-[10px] font-bold text-[#1a2332] md:flex">
             <BookOpen className="h-3 w-3 text-[#0d9488]" />
             <span>
               {isHomeView
@@ -160,9 +216,23 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <button
             type="button"
+            onClick={cycleFontScale}
+            aria-label={`切換字體大小，目前：${currentFontMeta.label}`}
+            title={`點擊切換字體大小（目前：${currentFontMeta.label}）`}
+            className={`inline-flex h-9 items-center gap-0.5 rounded-lg border px-2 font-mono text-[11px] font-bold transition md:h-auto md:py-1 md:text-[10px] ${
+              fontScale !== 'normal'
+                ? 'border-[#0d9488] bg-[#0d9488]/15 text-[#0f766e]'
+                : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
+            }`}
+          >
+            <Type className="h-3.5 w-3.5" />
+            <span>{currentFontMeta.short}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle mobile settings"
-            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+            className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition md:h-auto md:px-2 md:py-1 ${
               mobileMenuOpen
                 ? 'border-[#1a2332] bg-[#1a2332] text-white'
                 : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
@@ -226,6 +296,21 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             ))}
           </div>
+
+          {/* Global Font Scale Quick Toggle */}
+          <button
+            type="button"
+            onClick={cycleFontScale}
+            title={`點擊切換全站字體大小（目前：${currentFontMeta.label}，可切換 標準 / 放大 / 特大）`}
+            className={`flex items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11px] font-bold transition ${
+              fontScale !== 'normal'
+                ? 'border-[#0d9488] bg-[#0d9488]/15 text-[#0f766e]'
+                : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332] hover:border-[#0d9488]'
+            }`}
+          >
+            <Type className="h-3.5 w-3.5 text-[#0d9488]" />
+            <span>{currentFontMeta.label}</span>
+          </button>
 
           <button
             type="button"
@@ -330,8 +415,27 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Collapsible Settings Drawer (< lg) */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2.5 lg:hidden">
+        <div className="border-t border-[#dcd4c3] bg-[#fdfbf7] px-3 py-3 lg:hidden">
           <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Font Scale Selector */}
+            <div className="flex items-center gap-1 rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] p-0.5 text-[11px]">
+              <Type className="mx-1 h-3.5 w-3.5 text-[#0d9488]" />
+              {FONT_SCALE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChangeFontScale(opt.id)}
+                  className={`min-h-[34px] rounded-md px-2.5 py-1 font-bold transition ${
+                    fontScale === opt.id
+                      ? 'bg-[#0d9488] text-white'
+                      : 'text-[#4e5b6e]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
             {/* Role Toggle */}
             <div className="flex items-center rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] p-0.5 text-[11px]">
               {(['KPT', 'PGY'] as const).map((r) => (
@@ -339,7 +443,7 @@ export const Header: React.FC<HeaderProps> = ({
                   key={r}
                   type="button"
                   onClick={() => onChangeRole(r)}
-                  className={`rounded-md px-2.5 py-1 font-bold transition ${
+                  className={`min-h-[34px] rounded-md px-2.5 py-1 font-bold transition ${
                     learnerRole === r
                       ? r === 'PGY'
                         ? 'bg-[#4f46e5] text-white'
@@ -365,7 +469,7 @@ export const Header: React.FC<HeaderProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => onChangeLanguage(opt.id)}
-                  className={`rounded-md px-2 py-1 font-medium transition-colors ${
+                  className={`min-h-[34px] rounded-md px-2.5 py-1 font-medium transition-colors ${
                     languageMode === opt.id
                       ? 'bg-[#1a2332] text-[#fdfbf7]'
                       : 'text-[#4e5b6e]'
@@ -376,16 +480,16 @@ export const Header: React.FC<HeaderProps> = ({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex w-full flex-wrap items-center gap-1.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
                   onOpenTour();
                   setMobileMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#0d9488]/40 bg-[#0d9488]/10 px-2.5 py-1 text-[11px] font-bold text-[#0f766e]"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#0d9488]/40 bg-[#0d9488]/10 px-3 py-1.5 text-[11px] font-bold text-[#0f766e]"
               >
-                <Compass className="h-3 w-3" />
+                <Compass className="h-3.5 w-3.5" />
                 <span>導覽學習</span>
               </button>
               <button
@@ -394,9 +498,9 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenPreClassSheet();
                   setMobileMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#0d9488]/50 bg-[#0d9488] px-2.5 py-1 text-[11px] font-bold text-white"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#0d9488]/50 bg-[#0d9488] px-3 py-1.5 text-[11px] font-bold text-white"
               >
-                <ClipboardCheck className="h-3 w-3" />
+                <ClipboardCheck className="h-3.5 w-3.5" />
                 <span>課前提問單</span>
               </button>
               <button
@@ -405,9 +509,9 @@ export const Header: React.FC<HeaderProps> = ({
                   onResetProgress();
                   setMobileMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] px-2 py-1 text-[11px] font-semibold text-[#7b8696] hover:text-[#dc2626]"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#dcd4c3] bg-[#f7f4ec] px-2.5 py-1.5 text-[11px] font-semibold text-[#7b8696] hover:text-[#dc2626]"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 <span>重設進度</span>
               </button>
             </div>

@@ -54,7 +54,7 @@ export const ReachGraspCanvas: React.FC<ReachGraspCanvasProps> = ({
 
       {/* Mode Switch + Trunk Restraint Toggle */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-        <div className="grid grid-cols-3 gap-1.5 sm:col-span-8">
+        <div className="grid grid-cols-1 gap-1.5 sm:col-span-8 sm:grid-cols-3">
           {(['normal', 'stroke_comp', 'sensory_grip'] as ReachControlMode[]).map((rid) => {
             const active = reachMode === rid;
             return (

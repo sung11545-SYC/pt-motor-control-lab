@@ -189,8 +189,59 @@ export const GentileTaxonomyCanvas: React.FC<GentileTaxonomyCanvasProps> = ({
         </div>
       </div>
 
+      {/* Mobile-only Quick Axis Picker (< md) */}
+      <div className="space-y-2 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] p-2.5 md:hidden">
+        <div>
+          <div className="mb-1 font-mono text-[10px] font-bold text-[#4f46e5]">
+            ① 選擇環境條件（ROW 1–4）
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {ROW_LABELS.map((r, rowIdx) => (
+              <button
+                key={r.code}
+                type="button"
+                onClick={() => onSelectCell(rowIdx, safeCol)}
+                className={`min-h-[38px] rounded-lg border px-2 py-1 text-left text-[11px] font-bold transition ${
+                  safeRow === rowIdx
+                    ? 'border-[#4f46e5] bg-[#4f46e5] text-white'
+                    : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
+                }`}
+              >
+                <span className="font-mono text-[10px] opacity-85">{r.code}. </span>
+                <span>{languageMode === 'en' ? r.en : r.zh}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="mb-1 font-mono text-[10px] font-bold text-[#0f766e]">
+            ② 選擇動作任務（COL A–D）
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {COL_LABELS.map((c, colIdx) => (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => onSelectCell(safeRow, colIdx)}
+                className={`min-h-[38px] rounded-lg border px-2 py-1 text-left text-[11px] font-bold transition ${
+                  safeCol === colIdx
+                    ? 'border-[#0d9488] bg-[#0d9488] text-white'
+                    : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
+                }`}
+              >
+                <span className="font-mono text-[10px] opacity-85">{c.code}. </span>
+                <span>{languageMode === 'en' ? c.en : c.zh}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="text-center font-mono text-[10px] font-semibold text-[#7b8696]">
+          ← 下方 16 格矩陣可左右滑動檢視完整對應 →
+        </div>
+      </div>
+
       {/* 4x4 Interactive Grid */}
-      <div className="overflow-x-auto">
+      <div className="thin-scroll overflow-x-auto">
         <div className="min-w-[540px]">
           {/* Col Headers */}
           <div className="mb-1.5 grid grid-cols-5 gap-1.5 text-center">

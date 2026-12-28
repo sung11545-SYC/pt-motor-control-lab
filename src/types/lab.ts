@@ -1,5 +1,7 @@
 export type LanguageMode = 'bilingual' | 'zh' | 'en';
 
+export type FontScale = 'normal' | 'large' | 'xlarge';
+
 export type LearnerRole = 'KPT' | 'PGY';
 
 export interface LocalizedText {
@@ -222,4 +224,5 @@ export interface LabProgressState {
   googleFormPrefillTemplate: string;
   instructorMode: boolean;
   languageMode: LanguageMode;
+  fontScale: FontScale;
 }

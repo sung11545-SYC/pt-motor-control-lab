@@ -11,6 +11,7 @@ import {
   NotebookPen,
 } from 'lucide-react';
 import { PathologyCanvas, type DiagnosticTestId } from './PathologyCanvas';
+import { CollapsibleSection } from '../CollapsibleSection';
 import type {
   ChallengeAnswerRecord,
   ChallengeCase,
@@ -54,6 +55,7 @@ export const ClinicalChallengeView: React.FC<ClinicalChallengeViewProps> = ({
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [activeTest, setActiveTest] = useState<DiagnosticTestId>('baseline');
   const [expandedPgyCases, setExpandedPgyCases] = useState<Record<string, boolean>>({});
+  const [mobileCaseOpen, setMobileCaseOpen] = useState(false);
 
   useEffect(() => {
     setExpandedPgyCases({});
@@ -359,6 +361,50 @@ export const ClinicalChallengeView: React.FC<ClinicalChallengeViewProps> = ({
 
         {/* Right: 3-Step Problem -> Goal -> Plan + PGY Extension */}
         <div className="blueprint-card space-y-3 rounded-2xl p-4 lg:col-span-6">
+          {/* Mobile-only sticky quick-reference bar for Case O findings */}
+          <div className="sticky top-[53px] z-20 -mx-1 rounded-xl border border-[#0d9488]/40 bg-[#f7f4ec]/95 shadow-xs backdrop-blur-sm md:hidden">
+            <button
+              type="button"
+              aria-expanded={mobileCaseOpen}
+              onClick={() => setMobileCaseOpen((v) => !v)}
+              className="flex min-h-[42px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-bold text-[#0f766e]"
+            >
+              <span className="truncate">
+                📋 查看個案 {currentCase.caseNumber} 客觀評估 (O) 摘要
+              </span>
+              {mobileCaseOpen ? (
+                <ChevronDown className="h-4 w-4 shrink-0" />
+              ) : (
+                <ChevronRight className="h-4 w-4 shrink-0" />
+              )}
+            </button>
+            {mobileCaseOpen && (
+              <div className="max-h-[42vh] space-y-1.5 overflow-y-auto border-t border-[#e6dfce] px-3 py-2.5 text-xs">
+                <div className="font-bold text-[#1a2332]">
+                  {tText(currentCase.patientLabel, languageMode)}
+                </div>
+                <p className="text-[11px] leading-relaxed text-[#4e5b6e]">
+                  {tText(currentCase.vignette, languageMode)}
+                </p>
+                <div className="space-y-1 pt-1">
+                  {currentCase.objectiveFindings.map((f, i) => (
+                    <div
+                      key={i}
+                      className="rounded-lg border border-[#e6dfce] bg-[#fdfbf7] px-2 py-1.5 text-[11px]"
+                    >
+                      <span className="mr-1 font-mono font-bold text-[#1a2332]">
+                        [{f.toolCode}]
+                      </span>
+                      <span className="text-[#334155]">
+                        {tText(f.result, languageMode)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="border-b border-[#ece5d5] pb-2.5">
             <span className="font-mono text-[10px] font-bold tracking-wider text-[#0d9488]">
               CLINICAL REASONING ALIGNMENT CHAIN
@@ -477,7 +523,7 @@ export const ClinicalChallengeView: React.FC<ClinicalChallengeViewProps> = ({
               placeholder="例如：還是不太確定這個機制在病歷的問題分析 (A) 裡該怎麼寫才精確..."
               value={chapterNote}
               onChange={(e) => onChangeChapterNote(e.target.value)}
-              className="w-full rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-xs text-[#1a2332] outline-none focus:border-[#0d9488]"
+              className="w-full rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-base text-[#1a2332] outline-none focus:border-[#0d9488] md:text-xs"
             />
           </div>
 
@@ -509,28 +555,34 @@ export const ClinicalChallengeView: React.FC<ClinicalChallengeViewProps> = ({
         </div>
       </div>
 
-      {/* Academic Transparency & Challenge Unit References */}
+      {/* Academic Transparency & Challenge Unit References (Collapsed by default on all devices) */}
       {(() => {
         const challengeLesson = lessons[lessons.length - 1];
         if (!challengeLesson) return null;
         return (
-          <div className="blueprint-card space-y-2 rounded-2xl p-4 text-xs text-[#4e5b6e]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-[#0d9488]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
-                實證架構 Evidence-Based
+          <CollapsibleSection
+            title="實證架構與虛擬個案說明（含文獻出處）"
+            badge={
+              <span className="inline-flex flex-wrap items-center gap-1">
+                <span className="rounded bg-[#0d9488]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
+                  實證架構
+                </span>
+                <span className="rounded bg-[#d97706]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#b45309]">
+                  教學虛擬個案 ({challengeLesson.references.length} 篇參考文獻)
+                </span>
               </span>
-              <span className="rounded bg-[#d97706]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#b45309]">
-                教學虛擬個案 Synthetic Teaching Vignettes
-              </span>
-              <span className="text-[#334155]">
-                {tText(challengeLesson.simulationNote, languageMode)}
-              </span>
-            </div>
+            }
+            className="blueprint-card"
+            bodyClassName="space-y-2 text-[#4e5b6e]"
+          >
+            <p className="leading-relaxed text-[#334155]">
+              {tText(challengeLesson.simulationNote, languageMode)}
+            </p>
             <div className="grid grid-cols-1 gap-2 pt-1 md:grid-cols-2">
               {challengeLesson.references.map((ref, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-[#e6dfce] bg-[#f7f4ec] p-2.5 text-[11px]"
+                  className="rounded-xl border border-[#e6dfce] bg-[#fdfbf7] p-2.5 text-[11px]"
                 >
                   <div className="font-mono text-[10px] font-bold text-[#1a2332]">
                     {ref.citation}
@@ -541,7 +593,7 @@ export const ClinicalChallengeView: React.FC<ClinicalChallengeViewProps> = ({
                 </div>
               ))}
             </div>
-          </div>
+          </CollapsibleSection>
         );
       })()}
     </div>

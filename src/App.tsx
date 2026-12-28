@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, CheckCircle2, Clock, KeyRound, ArrowRight } from 'lucide-react';
+import {
+  X,
+  CheckCircle2,
+  Clock,
+  KeyRound,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Map,
+} from 'lucide-react';
 import { Header } from './components/Header';
 import { HomeLandingView } from './components/HomeLandingView';
 import { GuidedTourModal } from './components/GuidedTourModal';
@@ -8,6 +18,8 @@ import { SiteFooter } from './components/SiteFooter';
 import { LessonStrip } from './components/LessonStrip';
 import { RightInspector } from './components/RightInspector';
 import { TeacherDigestModal } from './components/TeacherDigestModal';
+import { CanvasZoomStage } from './components/CanvasZoomStage';
+import { CollapsibleSection } from './components/CollapsibleSection';
 import { BalanceMechanicsCanvas } from './components/canvases/BalanceMechanicsCanvas';
 import { StrategiesCanvas } from './components/canvases/StrategiesCanvas';
 import { ApaRpaCanvas } from './components/canvases/ApaRpaCanvas';
@@ -177,6 +189,7 @@ export function App() {
     setActiveChapter,
     setActiveLesson,
     setLanguageMode,
+    setFontScale,
     setLearnerRole,
     toggleInstructorMode,
     setInstructorMode,
@@ -363,6 +376,9 @@ export function App() {
   });
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [isDigestOpen, setIsDigestOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'learn' | 'lab' | 'quiz'>('learn');
+  const [isUnitDrawerOpen, setIsUnitDrawerOpen] = useState(false);
+  const [isCanvasZoomed, setIsCanvasZoomed] = useState(false);
   const stageRef = useRef<HTMLElement>(null);
   const inspectorRef = useRef<HTMLElement>(null);
 
@@ -433,13 +449,20 @@ export function App() {
     if (id !== challengeUnitId) {
       setActiveTab('overview');
     }
+    setMobileView('learn');
+    setIsUnitDrawerOpen(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleEnterChapter = (ch: ChapterId) => {
     setActiveChapter(ch);
     setActiveTab('overview');
+    setMobileView('learn');
     setIsHomeView(false);
     setIsRoadmapOpen(false);
+    setIsUnitDrawerOpen(false);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -728,7 +751,11 @@ export function App() {
       }
     }
 
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    if (
+      typeof window !== 'undefined' &&
+      window.innerWidth >= 768 &&
+      window.innerWidth < 1024
+    ) {
       stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
@@ -1077,7 +1104,9 @@ export function App() {
         totalCompletedAll={totalCompletedAll}
         totalLessonsAll={totalLessonsAll}
         activeLesson={activeLessonId}
+        activeLessonIndex={lessons.findIndex((l) => l.id === currentLesson.id) + 1}
         languageMode={state.languageMode}
+        fontScale={state.fontScale}
         learnerRole={state.learnerRole}
         instructorMode={teacherUnlocked && state.instructorMode}
         teacherUnlocked={teacherUnlocked}
@@ -1091,7 +1120,9 @@ export function App() {
         }}
         onOpenTour={() => setIsTourOpen(true)}
         onOpenPreClassSheet={() => setIsPreClassOpen(true)}
+        onOpenUnitDrawer={() => setIsUnitDrawerOpen(true)}
         onChangeLanguage={setLanguageMode}
+        onChangeFontScale={setFontScale}
         onChangeRole={setLearnerRole}
         onToggleInstructor={toggleInstructorMode}
         onOpenRoadmap={() => setIsRoadmapOpen(true)}
@@ -1101,7 +1132,7 @@ export function App() {
         onResetProgress={resetProgress}
       />
 
-      <main className="no-print mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 lg:px-6">
+      <main className="no-print mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-3 md:px-4 md:py-4 lg:px-6">
         {isHomeView ? (
           <HomeLandingView
             activeChapter={activeChapter}
@@ -1144,8 +1175,81 @@ export function App() {
           />
         ) : (
           <>
-            {/* Mobile Sticky Quick-Jump Bar (< lg) */}
-            <div className="sticky top-[53px] z-20 mb-2.5 flex items-center justify-between gap-1.5 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec]/95 p-1.5 shadow-xs backdrop-blur-sm lg:hidden">
+            {/* Mobile 3-Tab App-Like Reader Bar (< md) */}
+            <div
+              role="tablist"
+              aria-label="單元閱讀模式"
+              className="sticky top-[53px] z-20 mb-3 grid grid-cols-3 gap-1 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec]/95 p-1 shadow-xs backdrop-blur-sm md:hidden"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileView === 'learn'}
+                onClick={() => {
+                  setMobileView('learn');
+                  if (activeTab === 'try' || activeTab === 'quiz') {
+                    setActiveTab('overview');
+                  }
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-bold transition ${
+                  mobileView === 'learn'
+                    ? 'bg-[#1a2332] text-[#fdfbf7] shadow-xs'
+                    : 'text-[#4e5b6e] hover:bg-[#efeae0]'
+                }`}
+              >
+                <span>📖 重點觀念</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileView === 'lab'}
+                onClick={() => {
+                  setMobileView('lab');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`relative flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-bold transition ${
+                  mobileView === 'lab'
+                    ? 'bg-[#0d9488] text-white shadow-xs'
+                    : 'text-[#4e5b6e] hover:bg-[#efeae0]'
+                }`}
+              >
+                <span>🔬 動手實驗</span>
+                {hasReadyUnsolvedLab && mobileView !== 'lab' && (
+                  <span className="h-2 w-2 rounded-full bg-[#0d9488]" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileView === 'quiz'}
+                onClick={() => {
+                  setMobileView('quiz');
+                  setActiveTab('quiz');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`relative flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-bold transition ${
+                  mobileView === 'quiz'
+                    ? 'bg-[#4f46e5] text-white shadow-xs'
+                    : 'text-[#4e5b6e] hover:bg-[#efeae0]'
+                }`}
+              >
+                <span>✅ 隨堂測驗</span>
+                {completedLessons.includes(currentLesson.id) ? (
+                  <span className="h-2 w-2 rounded-full bg-[#0d9488]" aria-hidden="true" />
+                ) : (
+                  hasReadyUnsolvedLab && (
+                    <span
+                      className="h-2 w-2 animate-pulse rounded-full bg-[#d97706]"
+                      aria-hidden="true"
+                    />
+                  )
+                )}
+              </button>
+            </div>
+
+            {/* Tablet Portrait Quick-Jump Bar (md to < lg — preserved unchanged) */}
+            <div className="sticky top-[53px] z-20 mb-2.5 hidden items-center justify-between gap-1.5 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec]/95 p-1.5 shadow-xs backdrop-blur-sm md:flex lg:hidden">
               <button
                 type="button"
                 onClick={() =>
@@ -1184,7 +1288,75 @@ export function App() {
             <div className="grid min-h-[540px] grid-cols-1 gap-4 lg:grid-cols-12">
               <section
                 ref={stageRef}
-                className="flex scroll-mt-32 flex-col gap-2.5 lg:sticky lg:top-[76px] lg:col-span-8 lg:self-start"
+                className={`${
+                  mobileView === 'lab' ? 'flex' : 'hidden md:flex'
+                } ${
+                  isCanvasZoomed ? 'z-[60]' : ''
+                } scroll-mt-32 flex-col gap-2.5 lg:sticky lg:top-[76px] lg:col-span-8 lg:self-start`}
+              >
+              {/* Mobile-only Inline TRY IT Pills inside Lab Tab */}
+              {currentLesson.tryItActions.length > 0 && (
+                <div className="blueprint-card space-y-2 rounded-2xl p-3 md:hidden">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold tracking-wider text-[#0d9488]">
+                      TRY IT · 快選臨床情境（點完直接看下方圖表）
+                    </span>
+                  </div>
+                  <div className="thin-scroll flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {currentLesson.tryItActions.map((act) => {
+                      const isSelected = currentActionId === act.id;
+                      const label =
+                        state.languageMode === 'en' ? act.label.en : act.label.zh;
+                      return (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={() => handleTriggerAction(act.id)}
+                          className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                            isSelected
+                              ? 'border-[#0d9488] bg-[#0d9488] text-white shadow-xs'
+                              : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {(() => {
+                    const activeAct =
+                      currentLesson.tryItActions.find(
+                        (a) => a.id === currentActionId
+                      ) ?? currentLesson.tryItActions[0];
+                    if (!activeAct) return null;
+                    return (
+                      <div className="rounded-lg border border-[#e6dfce] bg-[#f7f4ec] px-2.5 py-2 text-xs leading-relaxed text-[#334155]">
+                        <span className="mr-1.5 font-mono text-[10px] font-bold text-[#0f766e]">
+                          觀察重點：
+                        </span>
+                        {tText(activeAct.description, state.languageMode)}
+                      </div>
+                    );
+                  })()}
+                  {hasReadyUnsolvedLab && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileView('quiz');
+                        setActiveTab('quiz');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#0d9488] px-3 py-2 text-xs font-bold text-white shadow-sm"
+                    >
+                      <span>✨ 實驗條件已達標！前往隨堂測驗驗證 →</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <CanvasZoomStage
+                title={tText(currentLesson.title, state.languageMode)}
+                onZoomChange={setIsCanvasZoomed}
               >
               {activeChapter === 1 ? (
                 <>
@@ -1460,27 +1632,61 @@ export function App() {
                 </>
               )}
 
-              {/* Evidence-Based vs. Illustrative Pedagogical Simulation Strip */}
-              <div className="blueprint-card flex flex-wrap items-start gap-2 rounded-xl px-3.5 py-2.5 text-[11px] leading-relaxed text-[#4e5b6e]">
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="rounded bg-[#0d9488]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
-                    實證機轉 Evidence-Based
+              </CanvasZoomStage>
+
+              {/* Evidence-Based vs. Illustrative Pedagogical Simulation Strip (Collapsed by default on all devices) */}
+              <CollapsibleSection
+                title="實證機轉與教學模擬說明"
+                badge={
+                  <span className="inline-flex flex-wrap items-center gap-1">
+                    <span className="rounded bg-[#0d9488]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f766e]">
+                      實證機轉 Evidence-Based
+                    </span>
+                    <span className="rounded bg-[#d97706]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#b45309]">
+                      教學模型 Illustrative
+                    </span>
                   </span>
-                  <span className="rounded bg-[#d97706]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#b45309]">
-                    教學模型 Illustrative Model
-                  </span>
-                </div>
-                <span className="flex-1 text-[#334155]">
-                  {tText(currentLesson.simulationNote, state.languageMode)}
-                </span>
-              </div>
+                }
+                className="blueprint-card"
+                bodyClassName="leading-relaxed text-[#334155]"
+              >
+                {tText(currentLesson.simulationNote, state.languageMode)}
+              </CollapsibleSection>
+
+              {/* Mobile-only CTA to jump from Lab to Quiz */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileView('quiz');
+                  setActiveTab('quiz');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="min-h-[44px] w-full rounded-xl bg-[#1a2332] px-4 py-2.5 text-xs font-bold text-[#fdfbf7] shadow-xs transition hover:bg-[#2a384f] md:hidden"
+              >
+                完成操作，前往隨堂測驗 →
+              </button>
             </section>
 
-            <section ref={inspectorRef} className="scroll-mt-32 lg:col-span-4">
+            <section
+              ref={inspectorRef}
+              className={`${
+                mobileView !== 'lab' ? 'block' : 'hidden md:block'
+              } scroll-mt-32 lg:col-span-4`}
+            >
               <RightInspector
                 lesson={currentLesson}
                 activeTab={activeTab}
                 onChangeTab={setActiveTab}
+                mobileView={mobileView}
+                onSwitchToLab={() => {
+                  setMobileView('lab');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onSwitchToQuiz={() => {
+                  setMobileView('quiz');
+                  setActiveTab('quiz');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 activeActionId={currentActionId}
                 onTriggerAction={handleTriggerAction}
                 signalsNode={renderSignalsPanel()}
@@ -1506,15 +1712,49 @@ export function App() {
       </main>
 
       {!isHomeView && (
-        <div className="no-print">
-          <LessonStrip
-            lessons={lessons}
-            activeLesson={activeLessonId}
-            completedLessons={completedLessons}
-            languageMode={state.languageMode}
-            onSelectLesson={handleSelectLesson}
-          />
-        </div>
+        <>
+          {/* Non-sticky mobile pagination bar (< md) to free up vertical viewport */}
+          <div className="no-print safe-bottom mx-auto w-full max-w-[1440px] px-2.5 pt-1 md:hidden">
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dcd4c3] bg-[#fdfbf7] p-2 shadow-xs">
+              <button
+                type="button"
+                disabled={activeLessonId <= 1}
+                onClick={() => handleSelectLesson((activeLessonId - 1) as LessonId)}
+                className="flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] px-2.5 text-xs font-bold text-[#1a2332] disabled:opacity-35"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span>上一單元</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsUnitDrawerOpen(true)}
+                className="flex min-h-[42px] shrink-0 items-center justify-center rounded-xl border border-[#0d9488]/35 bg-[#0d9488]/10 px-3 font-mono text-xs font-bold text-[#0f766e]"
+              >
+                {lessons.findIndex((l) => l.id === activeLessonId) + 1}/{lessons.length} 單元
+              </button>
+              <button
+                type="button"
+                disabled={activeLessonId >= lessons.length}
+                onClick={() => handleSelectLesson((activeLessonId + 1) as LessonId)}
+                className="flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl bg-[#1a2332] px-2.5 text-xs font-bold text-[#fdfbf7] disabled:opacity-35"
+              >
+                <span>下一單元</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Sticky bottom LessonStrip preserved on Tablet & Desktop (≥ md) */}
+          <div className="no-print sticky bottom-0 z-20 hidden md:block">
+            <LessonStrip
+              lessons={lessons}
+              activeLesson={activeLessonId}
+              completedLessons={completedLessons}
+              languageMode={state.languageMode}
+              onSelectLesson={handleSelectLesson}
+            />
+          </div>
+        </>
       )}
 
       <SiteFooter />
@@ -1627,6 +1867,98 @@ export function App() {
         }}
       />
 
+      {/* Mobile Unit Switcher Sheet (< md) */}
+      {isUnitDrawerOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-end justify-center bg-[#1a2332]/55 backdrop-blur-xs md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="切換本章單元"
+          onClick={() => setIsUnitDrawerOpen(false)}
+        >
+          <div
+            className="blueprint-card safe-bottom flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-[#dcd4c3] bg-[#fdfbf7] px-4 py-3">
+              <div>
+                <div className="font-mono text-[10px] font-bold text-[#0d9488]">
+                  CHAPTER {activeChapter} · 單元導覽
+                </div>
+                <div className="text-sm font-extrabold text-[#1a2332]">
+                  {CHAPTER_ROADMAP.find((c) => c.chapterId === activeChapter)?.title ??
+                    `CH ${activeChapter}`}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsUnitDrawerOpen(false)}
+                aria-label="關閉單元列表"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4e5b6e] hover:bg-[#efeae0]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="thin-scroll flex-1 space-y-2 overflow-y-auto p-3">
+              {lessons.map((lesson) => {
+                const isActive = lesson.id === activeLessonId;
+                const isDone = completedLessons.includes(lesson.id);
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => handleSelectLesson(lesson.id)}
+                    className={`flex min-h-[52px] w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                      isActive
+                        ? 'border-[#0d9488] bg-[#0d9488]/10 ring-1 ring-[#0d9488]/30'
+                        : 'border-[#dcd4c3] bg-[#fdfbf7] hover:bg-[#f7f4ec]'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-bold text-[#0f766e]">
+                          {lesson.code}
+                        </span>
+                        {isActive && (
+                          <span className="rounded bg-[#0d9488] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
+                            目前單元
+                          </span>
+                        )}
+                      </div>
+                      <div className="truncate text-sm font-bold text-[#1a2332]">
+                        {state.languageMode === 'en'
+                          ? lesson.shortTitle.en
+                          : lesson.shortTitle.zh}
+                      </div>
+                    </div>
+                    {isDone && (
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0d9488] text-white">
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="shrink-0 border-t border-[#dcd4c3] bg-[#fdfbf7] p-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUnitDrawerOpen(false);
+                  setIsRoadmapOpen(true);
+                }}
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#1a2332]/30 bg-[#f7f4ec] px-3 text-xs font-bold text-[#1a2332]"
+              >
+                <Map className="h-4 w-4 text-[#0d9488]" />
+                <span>切換其他章節 (CH 1–6)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Teacher Passcode Gate Modal */}
       {isAuthModalOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1a2332]/55 p-4 backdrop-blur-xs">
@@ -1661,7 +1993,7 @@ export function App() {
                 setPasscodeInput(e.target.value);
                 setAuthError('');
               }}
-              className="w-full rounded-xl border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-xs text-[#1a2332] outline-none focus:border-[#0d9488]"
+              className="w-full rounded-xl border border-[#dcd4c3] bg-[#fdfbf7] px-3 py-2 text-base text-[#1a2332] outline-none focus:border-[#0d9488] md:text-xs"
             />
             {authError && (
               <p className="text-xs font-bold text-[#dc2626]">{authError}</p>

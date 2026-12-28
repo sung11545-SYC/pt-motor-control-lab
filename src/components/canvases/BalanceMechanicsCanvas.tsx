@@ -317,15 +317,37 @@ export const BalanceMechanicsCanvas: React.FC<BalanceMechanicsCanvasProps> = ({
             Ankle Torque: {ankleTorqueNm} N·m
           </span>
         </div>
-        <input
-          type="range"
-          min={-8}
-          max={14}
-          step={0.5}
-          value={leanDeg}
-          onChange={(e) => onChangeLeanDeg(parseFloat(e.target.value))}
-          className="w-full accent-[#0d9488]"
-        />
+        <div className="my-1.5 flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="減少傾角 0.5 度"
+            onClick={() =>
+              onChangeLeanDeg(Math.max(-8, Math.round((leanDeg - 0.5) * 10) / 10))
+            }
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+          >
+            −
+          </button>
+          <input
+            type="range"
+            min={-8}
+            max={14}
+            step={0.5}
+            value={leanDeg}
+            onChange={(e) => onChangeLeanDeg(parseFloat(e.target.value))}
+            className="w-full accent-[#0d9488]"
+          />
+          <button
+            type="button"
+            aria-label="增加傾角 0.5 度"
+            onClick={() =>
+              onChangeLeanDeg(Math.min(14, Math.round((leanDeg + 0.5) * 10) / 10))
+            }
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcd4c3] bg-[#fdfbf7] text-base font-bold text-[#1a2332] active:scale-95 hover:bg-[#efeae0]"
+          >
+            +
+          </button>
+        </div>
         <div className="flex justify-between font-mono text-[10px] text-[#7b8696]">
           <span>-8° 後傾 (Posterior)</span>
           <span>0° 直立</span>
