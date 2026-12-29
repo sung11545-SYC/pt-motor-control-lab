@@ -117,28 +117,36 @@ const PATHWAYS: Record<
 
 interface HomeLandingViewProps {
   activeChapter: ChapterId;
+  activeLessonId: LessonId;
   completedLessonsByChapter: Record<ChapterId, LessonId[]>;
   chapterTotals: Record<ChapterId, number>;
+  solvedQuizCount: number;
   learnerRole: LearnerRole;
   tourCompleted: boolean;
   savedNoteCount: number;
+  cloudSyncCode: string;
   onSelectChapter: (ch: ChapterId) => void;
   onChangeRole: (role: LearnerRole) => void;
   onOpenTour: () => void;
   onOpenPreClassSheet: () => void;
+  onOpenProgressSync: () => void;
 }
 
 export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
   activeChapter,
+  activeLessonId,
   completedLessonsByChapter,
   chapterTotals,
+  solvedQuizCount,
   learnerRole,
   tourCompleted,
   savedNoteCount,
+  cloudSyncCode,
   onSelectChapter,
   onChangeRole,
   onOpenTour,
   onOpenPreClassSheet,
+  onOpenProgressSync,
 }) => {
   const [selectedPathway, setSelectedPathway] = useState<PathwayKey>(
     learnerRole === 'PGY' ? 'pgy_deep' : 'kpt_linear'
@@ -173,13 +181,15 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => onSelectChapter(totalDone > 0 ? activeChapter : 1)}
+                onClick={() =>
+                  onSelectChapter(totalDone > 0 || solvedQuizCount > 0 ? activeChapter : 1)
+                }
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d9488] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0f766e] active:scale-[0.99] sm:text-sm"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>
-                  {totalDone > 0
-                    ? `繼續學習 CH ${activeChapter} →`
+                  {totalDone > 0 || solvedQuizCount > 0
+                    ? `繼續學習 CH ${activeChapter} · 單元 ${activeLessonId} →`
                     : '開始學習 CH 1 動作控制基礎 →'}
                 </span>
               </button>
@@ -253,6 +263,20 @@ export const HomeLandingView: React.FC<HomeLandingViewProps> = ({
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e6dfce] pt-2.5 text-[11px]">
+              <span className={cloudSyncCode ? 'font-semibold text-[#0f766e]' : 'text-[#4e5b6e]'}>
+                {cloudSyncCode
+                  ? `☁️ 已雲端同步：${cloudSyncCode}`
+                  : '💾 已自動儲存於本機'}
+              </span>
+              <button
+                type="button"
+                onClick={onOpenProgressSync}
+                className="rounded-lg border border-[#0d9488]/40 bg-[#0d9488]/10 px-2.5 py-1 text-[10px] font-bold text-[#0f766e] transition hover:bg-[#0d9488]/20"
+              >
+                ☁️ 跨裝置同步
+              </button>
             </div>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
   Compass,
   ClipboardCheck,
   Type,
+  Cloud,
 } from 'lucide-react';
 import type {
   ChapterId,
@@ -23,6 +24,7 @@ import type {
   LearnerRole,
   LessonId,
 } from '../types/lab';
+import type { CloudSyncStatus } from '../utils/progressSync';
 
 interface HeaderProps {
   isHomeView: boolean;
@@ -40,9 +42,12 @@ interface HeaderProps {
   teacherUnlocked: boolean;
   tourCompleted: boolean;
   savedNoteCount: number;
+  cloudSyncCode: string;
+  cloudSyncStatus: CloudSyncStatus;
   onGoHome: () => void;
   onOpenTour: () => void;
   onOpenPreClassSheet: () => void;
+  onOpenProgressSync: () => void;
   onOpenUnitDrawer: () => void;
   onChangeLanguage: (mode: LanguageMode) => void;
   onChangeFontScale: (scale: FontScale) => void;
@@ -76,9 +81,12 @@ export const Header: React.FC<HeaderProps> = ({
   teacherUnlocked,
   tourCompleted,
   savedNoteCount,
+  cloudSyncCode,
+  cloudSyncStatus,
   onGoHome,
   onOpenTour,
   onOpenPreClassSheet,
+  onOpenProgressSync,
   onOpenUnitDrawer,
   onChangeLanguage,
   onChangeFontScale,
@@ -381,6 +389,35 @@ export const Header: React.FC<HeaderProps> = ({
             </>
           )}
 
+          {/* Cross-Device Cloud Sync Button */}
+          <button
+            type="button"
+            onClick={onOpenProgressSync}
+            title={
+              cloudSyncCode
+                ? `已啟用雲端同步（${cloudSyncCode}）— 點擊管理或載入跨裝置進度`
+                : '開啟手機／平板／筆電跨裝置進度同步或離線備份碼'
+            }
+            className={`hidden items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11px] font-bold transition xl:flex ${
+              cloudSyncCode
+                ? cloudSyncStatus === 'error'
+                  ? 'border-[#dc2626]/45 bg-[#fef2f2] text-[#b91c1c]'
+                  : 'border-[#0d9488]/50 bg-[#0d9488]/10 text-[#0f766e]'
+                : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#4e5b6e] hover:border-[#0d9488] hover:text-[#0f766e]'
+            }`}
+          >
+            <Cloud className="h-3.5 w-3.5" />
+            <span>
+              {cloudSyncCode
+                ? cloudSyncStatus === 'syncing'
+                  ? '同步中'
+                  : cloudSyncStatus === 'error'
+                    ? '待重試'
+                    : cloudSyncCode
+                : '進度同步'}
+            </span>
+          </button>
+
           {/* Module Progress Pill */}
           <div className="flex items-center gap-1.5 rounded-xl border border-[#dcd4c3] bg-[#fdfbf7] px-2 py-1">
             <BookOpen className="h-3.5 w-3.5 text-[#0d9488]" />
@@ -502,6 +539,23 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <ClipboardCheck className="h-3.5 w-3.5" />
                 <span>課前提問單</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenProgressSync();
+                  setMobileMenuOpen(false);
+                }}
+                className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg border px-3 py-1.5 text-[11px] font-bold ${
+                  cloudSyncCode
+                    ? 'border-[#0d9488]/50 bg-[#0d9488]/12 text-[#0f766e]'
+                    : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#1a2332]'
+                }`}
+              >
+                <Cloud className="h-3.5 w-3.5 text-[#0d9488]" />
+                <span>
+                  {cloudSyncCode ? `雲端同步 (${cloudSyncCode})` : '跨裝置同步'}
+                </span>
               </button>
               <button
                 type="button"

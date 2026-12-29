@@ -9,11 +9,13 @@ import {
   ChevronRight,
   Check,
   Map,
+  AlertTriangle,
 } from 'lucide-react';
 import { Header } from './components/Header';
 import { HomeLandingView } from './components/HomeLandingView';
 import { GuidedTourModal } from './components/GuidedTourModal';
 import { PreClassQuestionModal } from './components/PreClassQuestionModal';
+import { ProgressSyncModal } from './components/ProgressSyncModal';
 import { SiteFooter } from './components/SiteFooter';
 import { LessonStrip } from './components/LessonStrip';
 import { RightInspector } from './components/RightInspector';
@@ -131,6 +133,20 @@ import {
   setTeacherUnlocked as persistTeacherUnlocked,
   verifyTeacherPasscode,
 } from './utils/teacherAuth';
+import { getEffectiveGasUrl } from './utils/gasClient';
+import {
+  buildProgressSummary,
+  clearSyncCredentials,
+  extractSyncableProgress,
+  getSavedSyncCredentials,
+  saveProgressToGas,
+  saveSyncCredentials,
+  sendProgressBeacon,
+  type CloudSyncCredentials,
+  type CloudSyncStatus,
+} from './utils/progressSync';
+
+const IN_LESSON_VIEW_KEY = 'pt-motor-control-lab-in-lesson-v1';
 
 const CHAPTER_ROADMAP: Array<{
   ch: string;
@@ -198,6 +214,7 @@ export function App() {
     updateChallengeAnswer,
     setSubmissionMeta,
     setChapterNote,
+    importProgressState,
     resetProgress,
   } = useLabProgress();
 
@@ -364,9 +381,33 @@ export function App() {
     useState<DiagnosticTestId>('baseline');
   const [ptInterventionOn, setPtInterventionOn] = useState(false);
 
-  const [isHomeView, setIsHomeView] = useState(true);
+  const [isHomeView, setIsHomeView] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(IN_LESSON_VIEW_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [isTourOpen, setIsTourOpen] = useState(false);
   const [isPreClassOpen, setIsPreClassOpen] = useState(false);
+  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [syncCreds, setSyncCreds] = useState<CloudSyncCredentials | null>(() =>
+    getSavedSyncCredentials()
+  );
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>(() =>
+    getSavedSyncCredentials() ? 'synced' : 'idle'
+  );
+  const [inAppDismissed, setInAppDismissed] = useState(false);
+  const isInAppBrowser =
+    typeof navigator !== 'undefined' &&
+    /Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  const lastSyncedHashRef = useRef<string>(
+    JSON.stringify(extractSyncableProgress(state))
+  );
+  const syncStateRef = useRef(state);
+  syncStateRef.current = state;
+  const syncCredsRef = useRef(syncCreds);
+  syncCredsRef.current = syncCreds;
   const [tourCompleted, setTourCompleted] = useState<boolean>(() => {
     try {
       return localStorage.getItem('pt-motor-control-lab-tour-v1') === '1';
@@ -461,10 +502,29 @@ export function App() {
     setActiveTab('overview');
     setMobileView('learn');
     setIsHomeView(false);
+    try {
+      localStorage.setItem(IN_LESSON_VIEW_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
     setIsRoadmapOpen(false);
     setIsUnitDrawerOpen(false);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleConfirmResetProgress = () => {
+    const ok = window.confirm(
+      '確定要重設這台裝置上的全部 6 章學習進度、測驗作答與課堂筆記嗎？\n\n（若已綁定雲端同步，可改從雲端載入還原；此動作無法直接復原。）'
+    );
+    if (!ok) return;
+    resetProgress();
+    setIsHomeView(true);
+    try {
+      localStorage.setItem(IN_LESSON_VIEW_KEY, '0');
+    } catch {
+      // ignore storage errors
     }
   };
 
@@ -499,6 +559,77 @@ export function App() {
   const savedNoteCount = Object.values(state.chapterNotes ?? {}).filter(
     (v) => typeof v === 'string' && v.trim().length > 0
   ).length;
+
+  // Debounced background cloud auto-sync (3.5s) when student has bound code + PIN
+  useEffect(() => {
+    if (!syncCreds) return;
+    const gasUrl = getEffectiveGasUrl();
+    if (!gasUrl) return;
+    const nextJson = JSON.stringify(extractSyncableProgress(state));
+    if (nextJson === lastSyncedHashRef.current) return;
+
+    setCloudSyncStatus('syncing');
+    const timer = window.setTimeout(async () => {
+      try {
+        const summary = buildProgressSummary(state, chapterTotals);
+        const res = await saveProgressToGas(
+          gasUrl,
+          syncCreds.code,
+          syncCreds.pin,
+          summary,
+          nextJson
+        );
+        if (res.ok) {
+          lastSyncedHashRef.current = nextJson;
+          const nextCreds: CloudSyncCredentials = {
+            ...syncCreds,
+            lastSyncedAt:
+              res.timestamp ||
+              new Date().toLocaleTimeString('zh-TW', { hour12: false }),
+          };
+          saveSyncCredentials(nextCreds);
+          setSyncCreds(nextCreds);
+          setCloudSyncStatus('synced');
+        } else {
+          setCloudSyncStatus('error');
+        }
+      } catch {
+        setCloudSyncStatus('error');
+      }
+    }, 3500);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, syncCreds]);
+
+  // Flush unsynced progress via sendBeacon when tab is hidden / closed on mobile
+  useEffect(() => {
+    const handleVisChange = () => {
+      if (document.visibilityState !== 'hidden') return;
+      const creds = syncCredsRef.current;
+      if (!creds) return;
+      const gasUrl = getEffectiveGasUrl();
+      if (!gasUrl) return;
+      const currentState = syncStateRef.current;
+      const nextJson = JSON.stringify(extractSyncableProgress(currentState));
+      if (nextJson === lastSyncedHashRef.current) return;
+      const totals: Record<ChapterId, number> = {
+        1: CH1_LESSONS.length,
+        2: CH2_LESSONS.length,
+        3: CH3_LESSONS.length,
+        4: CH4_LESSONS.length,
+        5: CH5_LESSONS.length,
+        6: CH6_LESSONS.length,
+      };
+      const summary = buildProgressSummary(currentState, totals);
+      const sent = sendProgressBeacon(gasUrl, creds.code, creds.pin, summary, nextJson);
+      if (sent) {
+        lastSyncedHashRef.current = nextJson;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisChange);
+    return () => document.removeEventListener('visibilitychange', handleVisChange);
+  }, []);
 
   const handleTriggerAction = (actionId: string) => {
     if (activeChapter === 1) {
@@ -1112,14 +1243,22 @@ export function App() {
         teacherUnlocked={teacherUnlocked}
         tourCompleted={tourCompleted}
         savedNoteCount={savedNoteCount}
+        cloudSyncCode={syncCreds?.code ?? ''}
+        cloudSyncStatus={cloudSyncStatus}
         onGoHome={() => {
           setIsHomeView(true);
+          try {
+            localStorage.setItem(IN_LESSON_VIEW_KEY, '0');
+          } catch {
+            // ignore storage errors
+          }
           if (typeof window !== 'undefined') {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}
         onOpenTour={() => setIsTourOpen(true)}
         onOpenPreClassSheet={() => setIsPreClassOpen(true)}
+        onOpenProgressSync={() => setIsSyncModalOpen(true)}
         onOpenUnitDrawer={() => setIsUnitDrawerOpen(true)}
         onChangeLanguage={setLanguageMode}
         onChangeFontScale={setFontScale}
@@ -1129,22 +1268,53 @@ export function App() {
         onOpenTeacherDigest={() => setIsDigestOpen(true)}
         onLogoSecretClick={handleLogoSecretClick}
         onLockTeacher={handleLockTeacher}
-        onResetProgress={resetProgress}
+        onResetProgress={handleConfirmResetProgress}
       />
 
       <main className="no-print mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-3 md:px-4 md:py-4 lg:px-6">
+        {isInAppBrowser && !inAppDismissed && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d97706]/45 bg-[#fffbeb] px-3 py-2 text-xs text-[#92400e]">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#d97706]" />
+              <span>
+                <strong>提醒：</strong>偵測到您正使用 <strong>LINE / 社群 App 內建瀏覽器</strong>，關閉視窗後本機進度可能被清空！建議點右上角「用 Chrome / Safari 開啟」，或先開啟「☁️ 跨裝置同步」。
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsSyncModalOpen(true)}
+                className="rounded-lg bg-[#d97706] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#b45309]"
+              >
+                開啟雲端同步
+              </button>
+              <button
+                type="button"
+                onClick={() => setInAppDismissed(true)}
+                aria-label="關閉提醒"
+                className="rounded p-1 text-[#92400e] hover:bg-[#fef3c7]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
         {isHomeView ? (
           <HomeLandingView
             activeChapter={activeChapter}
+            activeLessonId={activeLessonId}
             completedLessonsByChapter={state.completedLessonsByChapter}
             chapterTotals={chapterTotals}
+            solvedQuizCount={state.solvedQuizIds.length}
             learnerRole={state.learnerRole}
             tourCompleted={tourCompleted}
             savedNoteCount={savedNoteCount}
+            cloudSyncCode={syncCreds?.code ?? ''}
             onSelectChapter={handleEnterChapter}
             onChangeRole={setLearnerRole}
             onOpenTour={() => setIsTourOpen(true)}
             onOpenPreClassSheet={() => setIsPreClassOpen(true)}
+            onOpenProgressSync={() => setIsSyncModalOpen(true)}
           />
         ) : isChallengeView ? (
           <ClinicalChallengeView
@@ -1864,6 +2034,42 @@ export function App() {
         onOpenGoogleFormGuide={() => {
           setIsPreClassOpen(false);
           setIsDigestOpen(true);
+        }}
+      />
+
+      <ProgressSyncModal
+        isOpen={isSyncModalOpen}
+        progress={state}
+        chapterTotals={chapterTotals}
+        syncCreds={syncCreds}
+        syncStatus={cloudSyncStatus}
+        onClose={() => setIsSyncModalOpen(false)}
+        onEnableSync={(creds, syncedHash) => {
+          lastSyncedHashRef.current = syncedHash;
+          saveSyncCredentials(creds);
+          setSyncCreds(creds);
+          setCloudSyncStatus('synced');
+          setSubmissionMeta({ cohortCode: creds.code });
+        }}
+        onDisableSync={(wipeLocal) => {
+          clearSyncCredentials();
+          setSyncCreds(null);
+          setCloudSyncStatus('idle');
+          if (wipeLocal) {
+            resetProgress();
+            setIsHomeView(true);
+            try {
+              localStorage.setItem(IN_LESSON_VIEW_KEY, '0');
+            } catch {
+              // ignore storage errors
+            }
+          }
+        }}
+        onImportProgress={(incoming, syncedHash) => {
+          if (syncedHash) {
+            lastSyncedHashRef.current = syncedHash;
+          }
+          importProgressState(incoming);
         }}
       />
 

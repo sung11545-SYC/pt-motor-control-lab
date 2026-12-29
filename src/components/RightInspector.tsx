@@ -91,14 +91,30 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [labFeedback, setLabFeedback] = useState<Record<string, string>>({});
 
-  // Matching quiz local state: { [quizId]: { selectedLeftId, matchedIds } }
+  // Matching quiz local state: { [quizId]: { selectedLeftId, matchedIds, errorPair, retried } }
   const [matchingState, setMatchingState] = useState<
-    Record<string, { selectedLeftId: string | null; matchedIds: string[]; errorPair: string | null }>
+    Record<
+      string,
+      {
+        selectedLeftId: string | null;
+        matchedIds: string[];
+        errorPair: string | null;
+        retried?: boolean;
+      }
+    >
   >({});
 
-  // Audit quiz local state: { [quizId]: { pickedRow, pickedFix, checked } }
+  // Audit quiz local state: { [quizId]: { pickedRow, pickedFix, checked, retried } }
   const [auditState, setAuditState] = useState<
-    Record<string, { pickedRow: SoapRowKey | null; pickedFix: number | null; checked: boolean }>
+    Record<
+      string,
+      {
+        pickedRow: SoapRowKey | null;
+        pickedFix: number | null;
+        checked: boolean;
+        retried?: boolean;
+      }
+    >
   >({});
 
   // Click-to-expand state for tool cards (all devices collapsed by default)
@@ -325,8 +341,13 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
       selectedLeftId: null,
       matchedIds: [],
       errorPair: null,
+      retried: false,
     };
-    const isSolved = solvedQuizIds.includes(q.id) || st.matchedIds.length === q.pairs.length;
+    const alreadySolved = solvedQuizIds.includes(q.id);
+    const effectiveMatchedIds =
+      alreadySolved && !st.retried ? q.pairs.map((p) => p.id) : st.matchedIds;
+    const isSolved =
+      (alreadySolved && !st.retried) || st.matchedIds.length === q.pairs.length;
     // Fixed deterministic shuffled display order for right side
     const rightOrdered = (
       q.pairs.length === 4
@@ -336,16 +357,28 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
     return (
       <div key={q.id} className="space-y-2.5 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] p-3">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] font-bold text-[#0d9488]">
-            CHECKPOINT {idx + 1} · PAIR MATCHING
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-[10px] font-bold text-[#0d9488]">
+              CHECKPOINT {idx + 1} · PAIR MATCHING
+            </span>
+            {isSolved && (
+              <span className="rounded bg-[#0d9488] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
+                ✓ 已完成
+              </span>
+            )}
+          </div>
           <button
             type="button"
             onClick={() =>
               setMatchingState((p) => ({
                 ...p,
-                [q.id]: { selectedLeftId: null, matchedIds: [], errorPair: null },
+                [q.id]: {
+                  selectedLeftId: null,
+                  matchedIds: [],
+                  errorPair: null,
+                  retried: true,
+                },
               }))
             }
             className="flex items-center gap-1 text-[10px] font-bold text-[#7b8696] hover:text-[#1a2332]"
@@ -364,7 +397,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               ① 先點選上方題目
             </div>
             {q.pairs.map((pair) => {
-              const matched = st.matchedIds.includes(pair.id);
+              const matched = effectiveMatchedIds.includes(pair.id);
               const selected = st.selectedLeftId === pair.id;
               return (
                 <button
@@ -397,7 +430,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               ② 再點選下方對應答案
             </div>
             {rightOrdered.map((pair) => {
-              const matched = st.matchedIds.includes(pair.id);
+              const matched = effectiveMatchedIds.includes(pair.id);
               const isErr = st.errorPair === pair.id;
               return (
                 <button
@@ -415,6 +448,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           selectedLeftId: null,
                           matchedIds: nextMatched,
                           errorPair: null,
+                          retried: false,
                         },
                       }));
                       if (doneNow) {
@@ -437,6 +471,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         : 'border-[#dcd4c3] bg-[#fdfbf7] text-[#334155] hover:bg-[#efeae0] disabled:opacity-65'
                   }`}
                 >
+                  {matched ? '✓ ' : ''}
                   {tText(pair.right, languageMode)}
                 </button>
               );
@@ -455,7 +490,22 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   };
 
   const renderAudit = (q: AuditQuizItem, idx: number) => {
-    const st = auditState[q.id] ?? { pickedRow: null, pickedFix: null, checked: false };
+    const rawSt = auditState[q.id] ?? {
+      pickedRow: null,
+      pickedFix: null,
+      checked: false,
+      retried: false,
+    };
+    const alreadySolved = solvedQuizIds.includes(q.id);
+    const st =
+      alreadySolved && !rawSt.retried && !rawSt.checked
+        ? {
+            pickedRow: q.brokenRow,
+            pickedFix: q.correctFixIndex,
+            checked: true,
+            retried: false,
+          }
+        : rawSt;
     const isRevealed = !instructorMode || revealedIds[q.id];
     const rowOk = st.pickedRow === q.brokenRow;
     const fixOk = st.pickedFix === q.correctFixIndex;
@@ -471,12 +521,40 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     return (
       <div key={q.id} className="space-y-2.5 rounded-xl border border-[#dcd4c3] bg-[#f7f4ec] p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-bold text-[#dc2626]">
-            CHECKPOINT {idx + 1} · SOAP AUDIT
-          </span>
-          <span className="font-mono text-[10px] text-[#7b8696]">
-            {tText(q.conceptTag, languageMode)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-[10px] font-bold text-[#dc2626]">
+              CHECKPOINT {idx + 1} · SOAP AUDIT
+            </span>
+            {alreadySolved && !rawSt.retried && (
+              <span className="rounded bg-[#0d9488] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
+                ✓ 已完成
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] text-[#7b8696]">
+              {tText(q.conceptTag, languageMode)}
+            </span>
+            {alreadySolved && !rawSt.retried && (
+              <button
+                type="button"
+                onClick={() =>
+                  setAuditState((p) => ({
+                    ...p,
+                    [q.id]: {
+                      pickedRow: null,
+                      pickedFix: null,
+                      checked: false,
+                      retried: true,
+                    },
+                  }))
+                }
+                className="flex items-center gap-0.5 text-[10px] font-bold text-[#7b8696] hover:text-[#1a2332]"
+              >
+                <RotateCcw className="h-3 w-3" /> 重作
+              </button>
+            )}
+          </div>
         </div>
         <div className="text-xs font-extrabold text-[#1a2332]">
           {tText(q.caseTitle, languageMode)}
@@ -534,7 +612,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 key={optIdx}
                 type="button"
                 onClick={() => {
-                  const nextState = { ...st, pickedFix: optIdx, checked: true };
+                  const nextState = {
+                    ...st,
+                    pickedFix: optIdx,
+                    checked: true,
+                    retried: false,
+                  };
                   setAuditState((p) => ({ ...p, [q.id]: nextState }));
                   const okNow =
                     nextState.pickedRow === q.brokenRow &&

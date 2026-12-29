@@ -32,56 +32,88 @@ const DEFAULT_STATE: LabProgressState = {
   fontScale: 'normal',
 };
 
+function normalizeProgressState(
+  parsed: Partial<LabProgressState>,
+  fallback: LabProgressState = DEFAULT_STATE
+): LabProgressState {
+  const validChapter: ChapterId =
+    parsed.activeChapter === 1 ||
+    parsed.activeChapter === 2 ||
+    parsed.activeChapter === 3 ||
+    parsed.activeChapter === 4 ||
+    parsed.activeChapter === 5 ||
+    parsed.activeChapter === 6
+      ? parsed.activeChapter
+      : fallback.activeChapter;
+
+  return {
+    ...fallback,
+    ...parsed,
+    activeChapter: validChapter,
+    activeLessonByChapter: {
+      ...fallback.activeLessonByChapter,
+      ...(parsed.activeLessonByChapter ?? {}),
+    },
+    completedLessonsByChapter: {
+      1: Array.isArray(parsed.completedLessonsByChapter?.[1])
+        ? parsed.completedLessonsByChapter[1]
+        : fallback.completedLessonsByChapter[1],
+      2: Array.isArray(parsed.completedLessonsByChapter?.[2])
+        ? parsed.completedLessonsByChapter[2]
+        : fallback.completedLessonsByChapter[2],
+      3: Array.isArray(parsed.completedLessonsByChapter?.[3])
+        ? parsed.completedLessonsByChapter[3]
+        : fallback.completedLessonsByChapter[3],
+      4: Array.isArray(parsed.completedLessonsByChapter?.[4])
+        ? parsed.completedLessonsByChapter[4]
+        : fallback.completedLessonsByChapter[4],
+      5: Array.isArray(parsed.completedLessonsByChapter?.[5])
+        ? parsed.completedLessonsByChapter[5]
+        : fallback.completedLessonsByChapter[5],
+      6: Array.isArray(parsed.completedLessonsByChapter?.[6])
+        ? parsed.completedLessonsByChapter[6]
+        : fallback.completedLessonsByChapter[6],
+    },
+    solvedQuizIds: Array.isArray(parsed.solvedQuizIds)
+      ? parsed.solvedQuizIds
+      : fallback.solvedQuizIds,
+    mcqSelections:
+      parsed.mcqSelections && typeof parsed.mcqSelections === 'object'
+        ? parsed.mcqSelections
+        : fallback.mcqSelections,
+    weakConcepts: Array.isArray(parsed.weakConcepts)
+      ? parsed.weakConcepts
+      : fallback.weakConcepts,
+    challengeAnswers:
+      parsed.challengeAnswers && typeof parsed.challengeAnswers === 'object'
+        ? parsed.challengeAnswers
+        : fallback.challengeAnswers,
+    preClassQ2Mode:
+      parsed.preClassQ2Mode === 'lab_concept'
+        ? 'lab_concept'
+        : parsed.preClassQ2Mode === 'own_case'
+          ? 'own_case'
+          : fallback.preClassQ2Mode,
+    chapterNotes:
+      parsed.chapterNotes && typeof parsed.chapterNotes === 'object'
+        ? parsed.chapterNotes
+        : fallback.chapterNotes,
+    fontScale:
+      parsed.fontScale === 'large' || parsed.fontScale === 'xlarge'
+        ? parsed.fontScale
+        : parsed.fontScale === 'normal'
+          ? 'normal'
+          : fallback.fontScale,
+  };
+}
+
 function loadInitialState(): LabProgressState {
   let base = DEFAULT_STATE;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<LabProgressState>;
-      base = {
-        ...DEFAULT_STATE,
-        ...parsed,
-        activeLessonByChapter: {
-          ...DEFAULT_STATE.activeLessonByChapter,
-          ...(parsed.activeLessonByChapter ?? {}),
-        },
-        completedLessonsByChapter: {
-          1: Array.isArray(parsed.completedLessonsByChapter?.[1])
-            ? parsed.completedLessonsByChapter[1]
-            : [],
-          2: Array.isArray(parsed.completedLessonsByChapter?.[2])
-            ? parsed.completedLessonsByChapter[2]
-            : [],
-          3: Array.isArray(parsed.completedLessonsByChapter?.[3])
-            ? parsed.completedLessonsByChapter[3]
-            : [],
-          4: Array.isArray(parsed.completedLessonsByChapter?.[4])
-            ? parsed.completedLessonsByChapter[4]
-            : [],
-          5: Array.isArray(parsed.completedLessonsByChapter?.[5])
-            ? parsed.completedLessonsByChapter[5]
-            : [],
-          6: Array.isArray(parsed.completedLessonsByChapter?.[6])
-            ? parsed.completedLessonsByChapter[6]
-            : [],
-        },
-        solvedQuizIds: Array.isArray(parsed.solvedQuizIds)
-          ? parsed.solvedQuizIds
-          : [],
-        weakConcepts: Array.isArray(parsed.weakConcepts)
-          ? parsed.weakConcepts
-          : [],
-        preClassQ2Mode:
-          parsed.preClassQ2Mode === 'lab_concept' ? 'lab_concept' : 'own_case',
-        chapterNotes:
-          parsed.chapterNotes && typeof parsed.chapterNotes === 'object'
-            ? parsed.chapterNotes
-            : {},
-        fontScale:
-          parsed.fontScale === 'large' || parsed.fontScale === 'xlarge'
-            ? parsed.fontScale
-            : 'normal',
-      };
+      base = normalizeProgressState(parsed, DEFAULT_STATE);
     } else {
       const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacyRaw) {
@@ -296,6 +328,23 @@ export function useLabProgress() {
     }));
   }, []);
 
+  const importProgressState = useCallback(
+    (incoming: Partial<LabProgressState>) => {
+      setState((prev) => {
+        const sanitized = normalizeProgressState(incoming, DEFAULT_STATE);
+        return {
+          ...sanitized,
+          // Always preserve local device display preferences & teacher/form flags
+          instructorMode: prev.instructorMode,
+          googleFormPrefillTemplate: prev.googleFormPrefillTemplate,
+          languageMode: prev.languageMode,
+          fontScale: prev.fontScale,
+        };
+      });
+    },
+    []
+  );
+
   const resetProgress = useCallback(() => {
     setState((prev) => ({
       ...DEFAULT_STATE,
@@ -321,6 +370,7 @@ export function useLabProgress() {
     updateChallengeAnswer,
     setSubmissionMeta,
     setChapterNote,
+    importProgressState,
     resetProgress,
   };
 }

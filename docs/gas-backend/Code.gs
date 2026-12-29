@@ -15,6 +15,7 @@ var NOTIFY_EMAIL = '';
 
 var SHEET_MAIN = 'PreClass_Main';
 var SHEET_MAT3D = 'Elective_PT3DMAT';
+var SHEET_PROGRESS = 'Progress_Sync';
 var TZ = 'Asia/Taipei';
 
 var HEADERS_MAIN = [
@@ -36,6 +37,43 @@ var HEADERS_MAT3D = [
   'AI 盲點批判與臨床心得',
   '選修延伸提問',
 ];
+
+var HEADERS_PROGRESS = [
+  '最後更新時間',
+  '代號',
+  '身分',
+  'PIN碼雜湊',
+  '完成度摘要',
+  '進度JSON',
+];
+
+function hashStudentPin_(code, pin) {
+  var digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    'PTLAB_PIN_V1:' + code + ':' + pin
+  );
+  var out = '';
+  for (var i = 0; i < digest.length; i++) {
+    var v = digest[i];
+    if (v < 0) v += 256;
+    var h = v.toString(16);
+    if (h.length === 1) h = '0' + h;
+    out += h;
+  }
+  return out;
+}
+
+function findRowByCode_(sheet, code) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  var codes = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+  for (var i = 0; i < codes.length; i++) {
+    if (String(codes[i][0] || '').trim().toUpperCase() === code) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
 
 function jsonResponse_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
@@ -112,6 +150,97 @@ function doPost(e) {
     var role = code.indexOf('PGY') === 0 ? 'PGY' : 'KPT';
     var timestamp = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 跨裝置學習進度雲端同步（progress_save / progress_load）
+    if (payload.target === 'progress_save' || payload.target === 'progress_load') {
+      var pin = sanitizeText_(payload.pin, 10);
+      if (!/^\d{4}$/.test(pin)) {
+        return jsonResponse_({
+          ok: false,
+          error: '請輸入 4 碼數字個人 PIN 碼（例：2580）。',
+        });
+      }
+
+      var pinHash = hashStudentPin_(code, pin);
+      var sheetProg = getOrCreateSheet_(ss, SHEET_PROGRESS, HEADERS_PROGRESS);
+
+      if (payload.target === 'progress_load') {
+        var foundRow = findRowByCode_(sheetProg, code);
+        if (foundRow < 0) {
+          return jsonResponse_({
+            ok: true,
+            target: 'progress_load',
+            found: false,
+            code: code,
+          });
+        }
+        var rowVals = sheetProg.getRange(foundRow, 1, 1, 6).getValues()[0];
+        var savedHash = String(rowVals[3] || '').trim();
+        if (!savedHash || savedHash !== pinHash) {
+          return jsonResponse_({
+            ok: false,
+            error: 'PIN 碼不符：此代號已由原使用者設定 4 碼個人 PIN 保護。',
+          });
+        }
+        return jsonResponse_({
+          ok: true,
+          target: 'progress_load',
+          found: true,
+          code: code,
+          timestamp: formatDateTime_(rowVals[0]),
+          summary: String(rowVals[4] || ''),
+          stateJson: String(rowVals[5] || ''),
+        });
+      }
+
+      // progress_save（加 LockService 避免多人同時寫入撞號或錯列）
+      var stateJson = String(payload.stateJson || '').trim();
+      if (!stateJson || stateJson.length > 45000) {
+        return jsonResponse_({
+          ok: false,
+          error: '進度資料異常或超過單欄容量上限。',
+        });
+      }
+      try {
+        JSON.parse(stateJson);
+      } catch (_jsonErr) {
+        return jsonResponse_({ ok: false, error: '進度 JSON 格式無效。' });
+      }
+      var summary = sanitizeText_(payload.summary, 240) || '-';
+
+      var lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      try {
+        var existingRow = findRowByCode_(sheetProg, code);
+        if (existingRow >= 2) {
+          var existingHash = String(
+            sheetProg.getRange(existingRow, 4).getValue() || ''
+          ).trim();
+          if (existingHash && existingHash !== pinHash) {
+            return jsonResponse_({
+              ok: false,
+              error:
+                'PIN 碼不符：此代號已由原使用者設定 4 碼 PIN 保護。若忘記 PIN 請聯繫老師清除該列重設。',
+            });
+          }
+          sheetProg
+            .getRange(existingRow, 1, 1, 6)
+            .setValues([[timestamp, code, role, pinHash, summary, stateJson]]);
+        } else {
+          sheetProg.appendRow([timestamp, code, role, pinHash, summary, stateJson]);
+        }
+      } finally {
+        lock.releaseLock();
+      }
+
+      return jsonResponse_({
+        ok: true,
+        target: 'progress_save',
+        code: code,
+        timestamp: timestamp,
+        summary: summary,
+      });
+    }
 
     if (target === 'mat3d') {
       var sheet3d = getOrCreateSheet_(ss, SHEET_MAT3D, HEADERS_MAT3D);
@@ -194,7 +323,8 @@ function doGet(e) {
       return jsonResponse_({
         ok: true,
         service: 'pt-motor-control-lab-gas',
-        tabs: [SHEET_MAIN, SHEET_MAT3D],
+        tabs: [SHEET_MAIN, SHEET_MAT3D, SHEET_PROGRESS],
+        capabilities: ['preclass', 'mat3d', 'progress_sync'],
       });
     }
 
