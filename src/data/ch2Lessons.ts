@@ -332,8 +332,8 @@ export const CH2_LESSONS: LessonDefinition[] = [
     },
     overview: {
       summary: {
-        zh: '臨床病歷常見的 MAS（Bohannon & Smith, 1987）是以約 1 秒（「one thousand one」）單速評估「總阻抗」（神經＋軟組織），無法區分痙攣與攣縮（Patrick & Ada, 2006; Fleuren et al., 2010）。正式做雙速鑑別的工具為 Modified Tardieu Scale（MTS）：以 V3 極快拉測動態卡頓角 R1 與反應品質 X（0–5），再以 V1 極慢拉測靜態極限角 R2（即 PROM，須註明膝伸直 0° 或屈曲 90°），並以痙攣角 R2 − R1 拆解三大表型。',
-        en: 'MAS (Bohannon & Smith, 1987) grades total resistance over 1 second and is confounded by contracture (Patrick & Ada, 2006; Fleuren et al., 2010). The Modified Tardieu Scale (MTS) differentiates neural vs. structural stiffness by comparing fast V3 catch angle (R1, quality X 0–5) against slow V1 passive limit (R2 / PROM, with knee position specified) via the spasticity angle R2 − R1.',
+        zh: '臨床病歷常見的 MAS（Bohannon & Smith, 1987）是以約 1 秒（「one thousand one」）單速評估「總阻抗」（神經＋軟組織），無法區分痙攣與攣縮（Patrick & Ada, 2006; Fleuren et al., 2010）。正式做雙速鑑別的工具為 Modified Tardieu Scale（MTS）：兩者皆從受測肌最縮短位（踝最大蹠屈 ≈ -40°）往背屈推動，而 0° 為量角器的解剖中立讀數基準線（非起始位）！MTS 以 V3 極快拉測動態卡頓角 R1 與反應品質 X（0–5），再以 V1 極慢拉測靜態極限角 R2（即 PROM，須註明膝伸直 0° 或屈曲 90°），並以痙攣角 R2 − R1 拆解三大表型。',
+        en: 'MAS (Bohannon & Smith, 1987) grades total resistance over 1 second and is confounded by contracture (Patrick & Ada, 2006; Fleuren et al., 2010). Both MAS and the Modified Tardieu Scale (MTS) start from maximal plantarflexion (shortest muscle position, ≈ -40°) moving toward dorsiflexion, while 0° is the neutral goniometer reference (not the starting position). MTS compares fast V3 catch angle (R1, quality X 0–5) against slow V1 passive limit (R2 / PROM, knee position specified) via the spasticity angle R2 − R1.',
       },
       keyPoints: [
         {
@@ -354,18 +354,26 @@ export const CH2_LESSONS: LessonDefinition[] = [
         en: 'Clinical Pearl: Never report MAS 2 in isolation—pair with slow PROM (R2) and specify knee position (0° extended vs. 90° flexed) so the Problem List distinguishes neural vs. structural stiffness.',
       },
       pgyInsight: {
-        zh: 'PGY 實證補充（Patrick & Ada 2006 · Fleuren 2010 · Harvey 2017 · Silfverskiöld 限制）：① Patrick & Ada (2006) 與 Fleuren et al. (2010) 證實 MAS 無法分離攣縮與痙攣，研究與精準評估建議採用 MTS（`R2 − R1`）；② Harvey et al. (2017) Cochrane（49 篇 RCT）指出常規被動拉筋、擺位與副木對神經性攣縮之長期 ROM、痙攣與疼痛皆無具臨床意義的改善（約 1–2°）；③ 選擇性脛神經阻斷研究亦提示，傳統 Silfverskiöld 測試在中風動態痙攣來源辨識上效度有限，但作為靜態 `R2` PROM 的標準姿勢紀錄仍不可或缺。',
-        en: 'PGY Evidence Note: Patrick & Ada (2006) and Fleuren et al. (2010) show MAS is confounded by contracture, favoring MTS (R2−R1). Harvey et al. (2017, 49 RCTs) found routine stretch/splinting produces no clinically important lasting gain (1–2°). Diagnostic nerve block studies also question Silfverskiöld validity for mapping spastic muscle overactivity post-stroke, though documenting knee angle remains essential for standardized static R2.',
+        zh: 'PGY 實證補充（Patrick & Ada 2006 · Fleuren 2010 · Harvey 2017 · Picelli 2024）：① Patrick & Ada (2006) 與 Fleuren et al. (2010) 證實 MAS 無法分離攣縮與痙攣，研究與精準評估建議採用 MTS（`R2 − R1`）；② Harvey et al. (2017) Cochrane（49 篇 RCT）指出常規被動拉筋、擺位與副木對神經性攣縮之長期 ROM、痙攣與疼痛皆無具臨床意義的改善（約 1–2°）；③ Picelli et al. (2024, PMID: 39257332) 以選擇性脛神經阻斷研究指出，傳統 Silfverskiöld 測試在中風動態痙攣來源辨識上效度有限，但作為靜態 `R2` PROM 的標準姿勢紀錄仍不可或缺。',
+        en: 'PGY Evidence Note: Patrick & Ada (2006) and Fleuren et al. (2010) show MAS is confounded by contracture, favoring MTS (R2−R1). Harvey et al. (2017, 49 RCTs) found routine stretch/splinting produces no clinically important lasting gain (1–2°). Picelli et al. (2024, PMID: 39257332) also questioned Silfverskiöld validity for mapping spastic muscle overactivity post-stroke via diagnostic nerve blocks, though documenting knee angle remains essential for standardized static R2.',
       },
     },
     assessmentToolIds: ['brunnstrom_mas', 'mmt_prom', 'dtr'],
     references: [
       {
         citation:
-          'Patrick E & Ada L (2006). Clin Rehabil, 20(2):173–175; Fleuren JFM et al. (2010). J Neurol Neurosurg Psychiatry, 81(1):46–52.',
+          'Patrick E & Ada L (2006). Clin Rehabil, 20(2):173–182; Fleuren JFM et al. (2010). J Neurol Neurosurg Psychiatry, 81(1):46–52.',
         note: {
           zh: '證實 MAS 受次發性攣縮干擾易偽陽性高估，而 Tardieu Scale (R1/R2) 可有效區分神經痙攣與攣縮。',
           en: 'Demonstrates Ashworth/MAS is confounded by contracture whereas Tardieu R1/R2 differentiates spasticity from contracture.',
+        },
+      },
+      {
+        citation:
+          'Picelli A et al. (2024). Eur J Phys Rehabil Med (PMID: 39257332; DOI: 10.23736/S1973-9087.24.08153-X).',
+        note: {
+          zh: '以選擇性脛神經阻斷驗證 Silfverskiöld 測試辨識中風小腿動態痙攣來源之效度限制。',
+          en: 'Evaluates Silfverskiöld test validity against selective tibial diagnostic nerve blocks in post-stroke calf spasticity.',
         },
       },
       {

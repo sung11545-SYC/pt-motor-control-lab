@@ -89,10 +89,16 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
   const currentDeg = testSpeed === 'fast_mas' ? data.fastCatchDeg : data.slowEndDeg;
   const isTargetCombo = phenotype === 'mixed' && testSpeed === 'slow_prom';
 
-  // Angle mapping for SVG foot: 0° is horizontal right (pointing right, shin vertical). +DF tilts up (CCW in right-facing view -> negative SVG angle)
-  // Wait: shin vertical from (120, 48) down to ankle (120, 138). Foot points right toward (205, 138).
-  // Positive dorsiflexion lifts toes UP -> rotated -deg around ankle (120, 138). Negative DF (plantarflexion) drops toes DOWN -> rotated +abs(deg).
+  // Positive dorsiflexion lifts toes UP -> rotated -deg around ankle pivot. Negative DF (plantarflexion) drops toes DOWN -> rotated +abs(deg).
   const svgRotDeg = -currentDeg;
+  // Curved stretch-direction arrow from maximal PF start (≈ -40°) upward toward the active stop angle
+  const arcR = 56;
+  const startRad = (37 * Math.PI) / 180;
+  const endRad = ((svgRotDeg + 5) * Math.PI) / 180;
+  const arcStartX = 90 + arcR * Math.cos(startRad);
+  const arcStartY = 114 + arcR * Math.sin(startRad);
+  const arcEndX = 90 + arcR * Math.cos(endRad);
+  const arcEndY = 114 + arcR * Math.sin(endRad);
 
   return (
     <div className="blueprint-card flex flex-col gap-3 rounded-2xl p-4">
@@ -170,36 +176,90 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
             </button>
           </div>
 
-          <svg viewBox="0 0 280 205" className="my-1 w-full max-w-[275px]" aria-label="Ankle Goniometer">
-            <rect x="6" y="6" width="268" height="193" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
+          <svg viewBox="0 0 290 220" className="my-1 w-full max-w-[290px]" aria-label="Ankle Goniometer">
+            <defs>
+              <marker
+                id="arr-stretch-red"
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626" />
+              </marker>
+              <marker
+                id="arr-stretch-indigo"
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+
+            <rect x="6" y="6" width="278" height="208" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
 
             {/* Top dynamic angle title */}
-            <text x="140" y="25" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
+            <text x="145" y="25" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
               {testSpeed === 'fast_mas' ? '⚡ V3 快拉動態卡頓角 (R1)：' : '🐢 V1 慢拉極限角 (R2 / PROM)：'}
               {currentDeg > 0 ? `+${currentDeg}°` : `${currentDeg}°`}
             </text>
 
             {/* Target 0° neutral and +10° gait demand reference */}
-            <line x1="94" y1="118" x2="210" y2="118" stroke="#94a3b8" strokeDasharray="4 3" />
-            <text x="215" y="121" fontSize="7.6" fontWeight="bold" fill="#64748b">
+            <line x1="90" y1="114" x2="202" y2="114" stroke="#94a3b8" strokeDasharray="4 3" />
+            <text x="206" y="117" fontSize="7.5" fontWeight="bold" fill="#64748b">
               0° 中立
             </text>
-            <line x1="94" y1="118" x2="206" y2="98" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.6" />
-            <text x="211" y="99" fontSize="7.3" fontWeight="bold" fill="#0f766e">
+            <line x1="90" y1="114" x2="200" y2="95" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.6" />
+            <text x="205" y="96" fontSize="7.3" fontWeight="bold" fill="#0f766e">
               +10° 步態需求
             </text>
+
+            {/* Starting position guide: Maximal plantarflexion (≈ -40°) */}
+            <g transform="rotate(40 90 114)">
+              <line
+                x1="90"
+                y1="114"
+                x2="168"
+                y2="114"
+                stroke="#94a3b8"
+                strokeWidth="1.4"
+                strokeDasharray="3 3"
+              />
+            </g>
+            <text x="156" y="167" fontSize="7.2" fontWeight="bold" fill="#64748b">
+              起點：最大蹠屈 (≈-40°)
+            </text>
+
+            {/* Upward curved stretch-direction arrow */}
+            <path
+              d={`M ${arcStartX.toFixed(1)},${arcStartY.toFixed(1)} A ${arcR},${arcR} 0 0,0 ${arcEndX.toFixed(1)},${arcEndY.toFixed(1)}`}
+              fill="none"
+              stroke={testSpeed === 'fast_mas' ? '#dc2626' : '#4f46e5'}
+              strokeWidth="2"
+              markerEnd={
+                testSpeed === 'fast_mas'
+                  ? 'url(#arr-stretch-red)'
+                  : 'url(#arr-stretch-indigo)'
+              }
+            />
 
             {/* Ghost paired angle line when R2 - R1 > 0 to visualize spasticity angle gap */}
             {data.spasticityAngle > 0 && (
               <g
-                transform={`rotate(${-(testSpeed === 'fast_mas' ? data.slowEndDeg : data.fastCatchDeg)} 94 118)`}
+                transform={`rotate(${-(testSpeed === 'fast_mas' ? data.slowEndDeg : data.fastCatchDeg)} 90 114)`}
                 opacity="0.38"
               >
                 <line
-                  x1="94"
-                  y1="118"
-                  x2="180"
-                  y2="118"
+                  x1="90"
+                  y1="114"
+                  x2="170"
+                  y2="114"
                   stroke={testSpeed === 'fast_mas' ? '#4f46e5' : '#dc2626'}
                   strokeWidth="4"
                   strokeDasharray="4 3"
@@ -209,33 +269,33 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
             )}
 
             {/* Lower Leg (Tibia) */}
-            <line x1="94" y1="42" x2="94" y2="118" stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
+            <line x1="90" y1="42" x2="90" y2="114" stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
 
             {/* Active Rotated Foot */}
-            <g transform={`rotate(${svgRotDeg} 94 118)`}>
+            <g transform={`rotate(${svgRotDeg} 90 114)`}>
               <line
-                x1="94"
-                y1="118"
-                x2="180"
-                y2="118"
+                x1="90"
+                y1="114"
+                x2="170"
+                y2="114"
                 stroke={currentDeg < 0 ? '#dc2626' : '#0d9488'}
                 strokeWidth="9"
                 strokeLinecap="round"
               />
-              <circle cx="180" cy="118" r="5" fill={currentDeg < 0 ? '#dc2626' : '#0d9488'} />
+              <circle cx="170" cy="114" r="5" fill={currentDeg < 0 ? '#dc2626' : '#0d9488'} />
             </g>
 
             {/* Ankle joint pivot */}
-            <circle cx="94" cy="118" r="6" fill="#d97706" />
+            <circle cx="90" cy="114" r="6" fill="#d97706" />
 
             {/* Bottom reference & spasticity angle bar */}
-            <rect x="14" y="168" width="252" height="23" rx="6" fill="#ede7d9" />
-            <text x="22" y="182.5" fontSize="7.3" fontWeight="bold" fill="#4e5b6e">
-              膝伸直 0° 測試 · 正常 PROM 0–20°
+            <rect x="14" y="184" width="262" height="24" rx="6" fill="#ede7d9" />
+            <text x="22" y="199" fontSize="7.3" fontWeight="bold" fill="#4e5b6e">
+              膝伸直 0° 測試 · 正常 0–20°
             </text>
             <text
-              x="258"
-              y="182.5"
+              x="268"
+              y="199"
               textAnchor="end"
               fontSize="7.8"
               fontWeight="bold"
