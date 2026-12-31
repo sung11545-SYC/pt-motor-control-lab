@@ -91,14 +91,43 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
 
   // Positive dorsiflexion lifts toes UP -> rotated -deg around ankle pivot. Negative DF (plantarflexion) drops toes DOWN -> rotated +abs(deg).
   const svgRotDeg = -currentDeg;
-  // Curved stretch-direction arrow from maximal PF start (≈ -40°) upward toward the active stop angle
-  const arcR = 56;
+  // Distinct velocity-consistent colors so R1 (fast) and R2 (slow) NEVER collide in color
+  const fastColor = '#dc2626'; // V3 R1: always red
+  const slowColor = data.slowEndDeg >= 0 ? '#0d9488' : '#4f46e5'; // V1 R2: teal if >=0°, indigo if <0° (matches V1 button!)
+  const activeFootColor = testSpeed === 'fast_mas' ? fastColor : slowColor;
+  const ghostFootColor = testSpeed === 'fast_mas' ? slowColor : fastColor;
+  const activeArrowMarker =
+    testSpeed === 'fast_mas'
+      ? 'url(#arr-stretch-red)'
+      : data.slowEndDeg >= 0
+        ? 'url(#arr-stretch-teal)'
+        : 'url(#arr-stretch-indigo)';
+
+  // Pivot geometry for Ankle Goniometer
+  const cx = 84;
+  const cy = 114;
+  const footLen = 82;
+  const arcR = 54;
   const startRad = (37 * Math.PI) / 180;
   const endRad = ((svgRotDeg + 5) * Math.PI) / 180;
-  const arcStartX = 90 + arcR * Math.cos(startRad);
-  const arcStartY = 114 + arcR * Math.sin(startRad);
-  const arcEndX = 90 + arcR * Math.cos(endRad);
-  const arcEndY = 114 + arcR * Math.sin(endRad);
+  const arcStartX = cx + arcR * Math.cos(startRad);
+  const arcStartY = cy + arcR * Math.sin(startRad);
+  const arcEndX = cx + arcR * Math.cos(endRad);
+  const arcEndY = cy + arcR * Math.sin(endRad);
+
+  // Spasticity wedge (R2 - R1) & direct tip labels
+  const r1Rad = (-data.fastCatchDeg * Math.PI) / 180;
+  const r2Rad = (-data.slowEndDeg * Math.PI) / 180;
+  const wedgeR = 80;
+  const r1WedgeX = cx + wedgeR * Math.cos(r1Rad);
+  const r1WedgeY = cy + wedgeR * Math.sin(r1Rad);
+  const r2WedgeX = cx + wedgeR * Math.cos(r2Rad);
+  const r2WedgeY = cy + wedgeR * Math.sin(r2Rad);
+  const labelR = 98;
+  const r1LabelX = cx + labelR * Math.cos(r1Rad);
+  const r1LabelY = cy + labelR * Math.sin(r1Rad) + 2.5;
+  const r2LabelX = cx + labelR * Math.cos(r2Rad);
+  const r2LabelY = cy + labelR * Math.sin(r2Rad) + 2.5;
 
   return (
     <div className="blueprint-card flex flex-col gap-3 rounded-2xl p-4">
@@ -176,7 +205,7 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
             </button>
           </div>
 
-          <svg viewBox="0 0 290 220" className="my-1 w-full max-w-[290px]" aria-label="Ankle Goniometer">
+          <svg viewBox="0 0 300 225" className="my-1 w-full max-w-[330px]" aria-label="Ankle Goniometer">
             <defs>
               <marker
                 id="arr-stretch-red"
@@ -188,6 +217,17 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
                 orient="auto"
               >
                 <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626" />
+              </marker>
+              <marker
+                id="arr-stretch-teal"
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto"
+              >
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
               </marker>
               <marker
                 id="arr-stretch-indigo"
@@ -202,66 +242,71 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
               </marker>
             </defs>
 
-            <rect x="6" y="6" width="278" height="208" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
+            <rect x="6" y="6" width="288" height="213" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
 
             {/* Top dynamic angle title */}
-            <text x="145" y="25" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
+            <text x="150" y="25" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
               {testSpeed === 'fast_mas' ? '⚡ V3 快拉動態卡頓角 (R1)：' : '🐢 V1 慢拉極限角 (R2 / PROM)：'}
               {currentDeg > 0 ? `+${currentDeg}°` : `${currentDeg}°`}
             </text>
 
             {/* Target 0° neutral and +10° gait demand reference */}
-            <line x1="90" y1="114" x2="202" y2="114" stroke="#94a3b8" strokeDasharray="4 3" />
-            <text x="206" y="117" fontSize="7.5" fontWeight="bold" fill="#64748b">
+            <line x1={cx} y1={cy} x2="216" y2={cy} stroke="#94a3b8" strokeDasharray="4 3" />
+            <text x="220" y="117" fontSize="7.5" fontWeight="bold" fill="#64748b">
               0° 中立
             </text>
-            <line x1="90" y1="114" x2="200" y2="95" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.6" />
-            <text x="205" y="96" fontSize="7.3" fontWeight="bold" fill="#0f766e">
+            <line x1={cx} y1={cy} x2="212" y2="91.4" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.6" />
+            <text x="216" y="92" fontSize="7.3" fontWeight="bold" fill="#0f766e">
               +10° 步態需求
             </text>
 
             {/* Starting position guide: Maximal plantarflexion (≈ -40°) */}
-            <g transform="rotate(40 90 114)">
+            <g transform={`rotate(40 ${cx} ${cy})`}>
               <line
-                x1="90"
-                y1="114"
-                x2="168"
-                y2="114"
+                x1={cx}
+                y1={cy}
+                x2={cx + footLen}
+                y2={cy}
                 stroke="#94a3b8"
                 strokeWidth="1.4"
                 strokeDasharray="3 3"
               />
             </g>
-            <text x="156" y="167" fontSize="7.2" fontWeight="bold" fill="#64748b">
+            <text x="152" y="170" fontSize="7.2" fontWeight="bold" fill="#64748b">
               起點：最大蹠屈 (≈-40°)
             </text>
+
+            {/* Shaded spasticity angle wedge (R2 - R1) */}
+            {data.spasticityAngle > 0 && (
+              <path
+                d={`M ${cx},${cy} L ${r1WedgeX.toFixed(1)},${r1WedgeY.toFixed(1)} A ${wedgeR},${wedgeR} 0 0,0 ${r2WedgeX.toFixed(1)},${r2WedgeY.toFixed(1)} Z`}
+                fill="#dc2626"
+                fillOpacity="0.11"
+              />
+            )}
 
             {/* Upward curved stretch-direction arrow */}
             <path
               d={`M ${arcStartX.toFixed(1)},${arcStartY.toFixed(1)} A ${arcR},${arcR} 0 0,0 ${arcEndX.toFixed(1)},${arcEndY.toFixed(1)}`}
               fill="none"
-              stroke={testSpeed === 'fast_mas' ? '#dc2626' : '#4f46e5'}
+              stroke={activeFootColor}
               strokeWidth="2"
-              markerEnd={
-                testSpeed === 'fast_mas'
-                  ? 'url(#arr-stretch-red)'
-                  : 'url(#arr-stretch-indigo)'
-              }
+              markerEnd={activeArrowMarker}
             />
 
             {/* Ghost paired angle line when R2 - R1 > 0 to visualize spasticity angle gap */}
             {data.spasticityAngle > 0 && (
               <g
-                transform={`rotate(${-(testSpeed === 'fast_mas' ? data.slowEndDeg : data.fastCatchDeg)} 90 114)`}
-                opacity="0.38"
+                transform={`rotate(${-(testSpeed === 'fast_mas' ? data.slowEndDeg : data.fastCatchDeg)} ${cx} ${cy})`}
+                opacity="0.52"
               >
                 <line
-                  x1="90"
-                  y1="114"
-                  x2="170"
-                  y2="114"
-                  stroke={testSpeed === 'fast_mas' ? '#4f46e5' : '#dc2626'}
-                  strokeWidth="4"
+                  x1={cx}
+                  y1={cy}
+                  x2={cx + footLen}
+                  y2={cy}
+                  stroke={ghostFootColor}
+                  strokeWidth="4.2"
                   strokeDasharray="4 3"
                   strokeLinecap="round"
                 />
@@ -269,33 +314,79 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
             )}
 
             {/* Lower Leg (Tibia) */}
-            <line x1="90" y1="42" x2="90" y2="114" stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
+            <line x1={cx} y1="42" x2={cx} y2={cy} stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
 
             {/* Active Rotated Foot */}
-            <g transform={`rotate(${svgRotDeg} 90 114)`}>
+            <g transform={`rotate(${svgRotDeg} ${cx} ${cy})`}>
               <line
-                x1="90"
-                y1="114"
-                x2="170"
-                y2="114"
-                stroke={currentDeg < 0 ? '#dc2626' : '#0d9488'}
+                x1={cx}
+                y1={cy}
+                x2={cx + footLen}
+                y2={cy}
+                stroke={activeFootColor}
                 strokeWidth="9"
                 strokeLinecap="round"
               />
-              <circle cx="170" cy="114" r="5" fill={currentDeg < 0 ? '#dc2626' : '#0d9488'} />
+              <circle cx={cx + footLen} cy={cy} r="5" fill={activeFootColor} />
             </g>
 
             {/* Ankle joint pivot */}
-            <circle cx="90" cy="114" r="6" fill="#d97706" />
+            <circle cx={cx} cy={cy} r="6" fill="#d97706" />
+
+            {/* Direct R1 / R2 tip labels */}
+            {data.spasticityAngle > 0 ? (
+              <>
+                <text
+                  x={r1LabelX.toFixed(1)}
+                  y={r1LabelY.toFixed(1)}
+                  fontSize="7.6"
+                  fontWeight="bold"
+                  fill={fastColor}
+                  paintOrder="stroke"
+                  stroke="#f7f4ec"
+                  strokeWidth="2.6"
+                  strokeLinejoin="round"
+                >
+                  R1
+                </text>
+                <text
+                  x={r2LabelX.toFixed(1)}
+                  y={r2LabelY.toFixed(1)}
+                  fontSize="7.6"
+                  fontWeight="bold"
+                  fill={slowColor}
+                  paintOrder="stroke"
+                  stroke="#f7f4ec"
+                  strokeWidth="2.6"
+                  strokeLinejoin="round"
+                >
+                  R2
+                </text>
+              </>
+            ) : (
+              <text
+                x={(cx + 96 * Math.cos(r2Rad)).toFixed(1)}
+                y={(cy + 96 * Math.sin(r2Rad) + 2.5).toFixed(1)}
+                fontSize="7.4"
+                fontWeight="bold"
+                fill="#3730a3"
+                paintOrder="stroke"
+                stroke="#f7f4ec"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+              >
+                R1=R2
+              </text>
+            )}
 
             {/* Bottom reference & spasticity angle bar */}
-            <rect x="14" y="184" width="262" height="24" rx="6" fill="#ede7d9" />
-            <text x="22" y="199" fontSize="7.3" fontWeight="bold" fill="#4e5b6e">
+            <rect x="14" y="188" width="272" height="24" rx="6" fill="#ede7d9" />
+            <text x="22" y="203" fontSize="7.3" fontWeight="bold" fill="#4e5b6e">
               膝伸直 0° 測試 · 正常 0–20°
             </text>
             <text
-              x="268"
-              y="199"
+              x="278"
+              y="203"
               textAnchor="end"
               fontSize="7.8"
               fontWeight="bold"
