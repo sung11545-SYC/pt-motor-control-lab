@@ -464,8 +464,8 @@ export const ASSESSMENT_TOOLS: Record<string, AssessmentTool> = {
       en: 'Differentiates Primary neuromuscular weakness (MMT) vs. Secondary contracture (PROM)',
     },
     cutoffs: {
-      zh: 'MMT 0–5 分（注意中風協同下單關節 MMT 效度受限）；步行足跟離地常受限於 DF < 0°',
-      en: 'MRC 0–5 (note synergy limits isolated MMT in stroke); gait push-off/heel-strike requires ≥0–10° DF',
+      zh: 'MMT 0–5 分（注意中風協同下單關節 MMT 效度受限）；成人踝背屈正常 PROM 0°–20°（平地步態需求 ≥10°），須註明膝伸直 0° 或屈曲 90°',
+      en: 'MRC 0–5 (synergy limits isolated MMT in stroke); normal ankle DF PROM 0–20° (gait demand ≥10°)—specify knee 0° vs. 90°',
     },
     citation: 'Kendall et al.; Hislop & Montgomery; Shumway-Cook & Woollacott',
     populationNote: {
@@ -495,10 +495,10 @@ export const ASSESSMENT_TOOLS: Record<string, AssessmentTool> = {
       zh: 'Brunnstrom I–VI（III 協同最強）；MAS 6 級（以約 1 秒完成全 ROM 測試：0 無增高、1 末端微阻、1+ 卡住後 <50% ROM 微阻、2 多數 ROM 明顯阻抗仍可推動、3 被動困難、4 僵硬固定；低張不適用 MAS）',
       en: 'Brunnstrom I–VI (Stage III peak synergy); MAS 6-level (1s full-ROM stretch: 0 none, 1 catch/release or minimal end resistance, 1+ <50% ROM, 2 marked yet easily moved, 3 difficult, 4 rigid; N/A for hypotonia)',
     },
-    citation: 'Brunnstrom, 1970; Bohannon & Smith, 1987 (Phys Ther)',
+    citation: 'Brunnstrom, 1970; Bohannon & Smith, 1987; Patrick & Ada, 2006; Fleuren et al., 2010',
     populationNote: {
-      zh: '適用於上運動神經元（UMN）病變如中風、腦傷、SCI（低張／弛緩與 PD 僵直不適用 MAS）；PGY 可並讀慢拉 PROM 區分神經高張與軟組織攣縮。',
-      en: 'For UMN lesions (stroke, TBI, SCI); MAS is N/A for hypotonia/flaccidity or PD rigidity—pair with slow PROM to separate neural vs. structural stiffness.',
+      zh: '適用於 UMN 病變（低張／弛緩與 PD 僵直不適用）。注意：MAS 測「總阻抗」易受次發性攣縮干擾而高估（Patrick & Ada, 2006; Fleuren et al., 2010）；雙速鑑別應採用 Modified Tardieu Scale（V3 R1 vs. V1 R2、痙攣角 R2−R1）並註明膝關節姿勢。',
+      en: 'For UMN lesions (N/A for hypotonia or PD rigidity). MAS measures total resistance and is confounded by contracture (Patrick & Ada, 2006; Fleuren et al., 2010)—use Modified Tardieu (V3 R1 vs. V1 R2, R2−R1) and record knee position.',
     },
     reasoningTip: {
       zh: '病歷寫法：寫出 Brunnstrom Stage 與 MAS 後，在 Problem List 連結對動作策略（如劃圈步態、站姿鎖膝）的影響。',

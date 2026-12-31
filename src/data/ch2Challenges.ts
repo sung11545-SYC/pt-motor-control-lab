@@ -115,7 +115,7 @@ export const CH2_CHALLENGES: ChallengeCase[] = [
       },
       options: [
         {
-          zh: '慢速持續擺位／副木輔助處理次發緊繃（避免快拉激發 Ia；不依賴單純短時被動拉筋）＋ 漸進右腳承重抑張站立與輕柔誘導主動背屈步態練習',
+          zh: '擺位／副木作次發緊繃輔助（不依賴單純短時被動拉筋；必要時評估 AFO／BoNT-A 或短期系列石膏）＋ 分級承重控制站立與輕柔誘導主動背屈步態練習',
           en: 'Slow sustained positioning/splinting as an adjunct for tightness (avoiding fast stretch rather than relying on standalone passive stretch) + progressive stance weight-bearing & gentle active DF gait training',
         },
         {
@@ -132,7 +132,7 @@ export const CH2_CHALLENGES: ChallengeCase[] = [
         zh: '快速度彈振只會觸發 Ia 單突觸反射讓張力越彈越強！慢速擺位／副木作次發緊繃輔助（不單靠短時被動拉筋），搭配漸進承重與柔順主動誘發才是完整策略。',
         en: 'Fast ballistic bouncing triggers Ia hyperreflexia! Slow positioning/splinting as an adjunct paired with progressive weight-bearing and gentle active DF gait training completes the dual-track plan.',
       },
-      conceptTag: { zh: 'Ch2 個案1：慢速牽拉＋承重抑張計畫', en: 'Ch2 Case 1: Slow Stretch + Weight-Bearing' },
+      conceptTag: { zh: 'Ch2 個案1：次發緊繃輔助＋分級承重控制計畫', en: 'Ch2 Case 1: Tightness Adjunct + Graded Weight-Bearing' },
     },
     pgyExtension: {
       id: 'ch2_c1_pgy',

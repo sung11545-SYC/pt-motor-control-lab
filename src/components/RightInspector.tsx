@@ -316,7 +316,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               : q.checkKey === 'ch2_unit1_umn_hyperreflexia'
                 ? '提示：請在「動手實驗」脊髓迴路選取「④ 上運動神經元（UMN）下行抑制喪失」並將速度切換為「快速 Fast」後再點驗證。'
                 : q.checkKey === 'ch2_unit3_mixed_mas_prom'
-                  ? '提示：請在「動手實驗」測角台選取「③ 混合型：神經高張 ＋ 次發攣縮」並點選「🐢 慢速持續 (測 PROM)」後再點驗證。'
+                  ? '提示：請在「動手實驗」測角台選取「③ 混合型：神經高張 ＋ 次發攣縮」並點選「🐢 V1 極慢拉 (測 R2 / PROM)」後再點驗證。'
                   : q.checkKey === 'ch3_unit1_ppc_apraxia'
                     ? '提示：請在「動手實驗」大腦互動圖點選「PPC 後頂葉皮質」後再點驗證。'
                     : q.checkKey === 'ch3_unit2_bg_cue_bypass'

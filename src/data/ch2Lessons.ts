@@ -321,51 +321,59 @@ export const CH2_LESSONS: LessonDefinition[] = [
   {
     id: 3,
     code: '03',
-    shortTitle: { zh: '快拉MAS vs 慢拉PROM', en: 'MAS vs. PROM' },
+    shortTitle: { zh: '雙速鑑別 MTS (R1/R2) vs MAS', en: 'MTS (R1/R2) vs. MAS' },
     title: {
-      zh: '床邊黃金並讀：快速 MAS vs. 慢速 PROM（神經性高張 vs. 次發攣縮）',
-      en: 'Bedside Differentiation: Fast MAS vs. Slow Sustained PROM',
+      zh: '床邊雙速鑑別：Modified Tardieu (V3 R1 vs. V1 R2) 與 MAS 侷限',
+      en: 'Bedside Differentiation: Modified Tardieu (V3 R1 vs. V1 R2) & MAS Caveats',
     },
     subtitle: {
-      zh: '同一位病人記了「MAS 2」，到底是只要消張力訓練，還是肌腱早就縮短卡死了？關鍵在於把「慢拉 PROM」一起放進評估與病歷！',
-      en: 'Pair fast-stretch MAS with slow sustained PROM to distinguish pure neural hypertonia, fixed contracture, and mixed phenotypes.',
+      zh: '只寫一個「MAS 2」容易把次發性攣縮誤判為神經痙攣！學會並讀雙速 MTS（R1/R2 痙攣角）與慢速 PROM，才能寫出精準的 Problem 與 Plan。',
+      en: 'MAS alone is confounded by contracture. Pair fast V3 (R1, X) with slow V1 (R2 / PROM) and document knee position to separate neural spasticity from fixed shortening.',
     },
     overview: {
       summary: {
-        zh: '依 Bohannon & Smith (1987)，MAS 須以「約 1 秒完成全 ROM（默數 one thousand one）」的標準速度評估整體阻抗（如 MAS 2 指多數 ROM 阻抗明顯增加，但肢體仍可推動）；再並讀「極慢速持續終端角度（PROM）」並參考動態快拉卡頓角（R1 概念），就能拆解三大表型：① 純神經高張（快拉出現卡頓，慢拉全開）；② 純次發攣縮（快慢拉皆停於同一硬性終末感覺）；③ 混合型（標準 MAS 2＋快拉早期卡頓，且慢拉 PROM 仍受限於 -5°）。',
-        en: 'Per Bohannon & Smith (1987), MAS applies a standardized 1-second full-ROM stretch ("one thousand one"; MAS 2 = marked tone through most of ROM yet affected part is easily moved). Pairing MAS/fast catch angle against slow sustained PROM exposes three phenotypes: Pure Spasticity, Pure Contracture, and Mixed.',
+        zh: '臨床病歷常見的 MAS（Bohannon & Smith, 1987）是以約 1 秒（「one thousand one」）單速評估「總阻抗」（神經＋軟組織），無法區分痙攣與攣縮（Patrick & Ada, 2006; Fleuren et al., 2010）。正式做雙速鑑別的工具為 Modified Tardieu Scale（MTS）：以 V3 極快拉測動態卡頓角 R1 與反應品質 X（0–5），再以 V1 極慢拉測靜態極限角 R2（即 PROM，須註明膝伸直 0° 或屈曲 90°），並以痙攣角 R2 − R1 拆解三大表型。',
+        en: 'MAS (Bohannon & Smith, 1987) grades total resistance over 1 second and is confounded by contracture (Patrick & Ada, 2006; Fleuren et al., 2010). The Modified Tardieu Scale (MTS) differentiates neural vs. structural stiffness by comparing fast V3 catch angle (R1, quality X 0–5) against slow V1 passive limit (R2 / PROM, with knee position specified) via the spasticity angle R2 − R1.',
       },
       keyPoints: [
         {
-          zh: '① 純神經性高張（Primary）：1 秒標準牽拉呈 MAS 2（快拉動態卡頓角約 -10°），但慢拉放鬆後可達 +10° 完整 PROM → 結締組織尚未縮短，優先承重抑張與主動控制。',
-          en: '① Pure Spasticity: 1s standardized MAS 2 (fast catch around -10°) yet full slow PROM (+10°)—prioritize weight-bearing inhibition & active control.',
+          zh: '① 純神經性高張（Primary）：MTS V3 於 -10° 出現動態卡頓（X = 2），V1 慢拉可達 +10°（膝伸直 0°，已達步態最低需求；成人正常 0–20°），痙攣角 R2−R1 = 20° → 結締組織尚未縮短，優先分級承重控制、主動背屈與任務導向訓練（不須強迫大角度拉筋）。',
+          en: '① Pure Spasticity: MTS V3 catch at -10° (X = 2), slow V1 R2 = +10° (knee 0°; gait demand ≥10°, normal 0–20°), R2−R1 = 20°—prioritize graded weight-bearing control & active task training.',
         },
         {
-          zh: '② 純次發性攣縮（Secondary）：MAS 0（無速度相依高張），但快慢拉都停在 DF -10° 堅實終末感覺 → 屬於物理性肌腱/關節縮短，須結合擺位／副木、系列石膏（Serial casting）與主動承重伸展！',
-          en: '② Pure Contracture: MAS 0 with fast and slow halting at -10° firm end-feel—combine positioning/splinting or serial casting with functional weight-bearing.',
+          zh: '② 純次發性攣縮（Secondary）：MTS V3 無速度相依卡頓（X = 0），快慢拉皆止於 DF -10° 堅實終末感覺（R1 = R2 = -10°, R2−R1 = 0°）。⚠️ 切記：單用 MAS 反而可能因軟組織僵硬而偽陽性高估（Patrick & Ada, 2006）！依 Harvey (2017) Cochrane 綜論，常規短時被動拉筋／副木對長期 ROM 改善有限，須以主動功能訓練為主，必要時評估 AFO 或短期系列石膏等跨專業處置。',
+          en: '② Pure Contracture: MTS X = 0, R1 = R2 = -10° (R2−R1 = 0°). Caveat: MAS often overestimates spasticity due to mechanical stiffness (Patrick & Ada, 2006). Per Harvey (2017), standalone passive stretch offers minimal lasting ROM gain—emphasize active tasks plus AFO or interprofessional care when needed.',
         },
         {
-          zh: '③ 混合型（Mixed）：最常見於亞急性／慢性中風！呈 MAS 2（快拉約 -15° 先現動態卡頓），慢拉到底依然停在 PROM DF -5° → Problem 必須同時列出原發與次發，Plan 必須雙軌並進！',
-          en: '③ Mixed Phenotype: MAS 2 (fast catch around -15°) AND limited slow PROM (-5°)—mandates dual-track Problem & Plan.',
+          zh: '③ 混合型（Mixed）：亞急性／慢性中風最常見！V3 於 -15° 先現動態卡頓（X = 2），V1 慢拉到底仍受限於 -5°（R2−R1 = 10°；臨床 1 秒 MAS ≈ 2）→ Problem 須同時列出原發與次發，Plan 必須雙軌並進！',
+          en: '③ Mixed Phenotype: V3 catch at -15° (X = 2) AND limited V1 R2 at -5° (R2−R1 = 10°; clinical MAS ≈ 2)—mandates dual-track Problem & Plan.',
         },
       ],
       clinicalPearl: {
-        zh: '病歷寫作檢查點：只寫「右小腿 MAS 2」卻不附帶慢速 `PROM` 角度，指導老師無法判斷究竟有沒有次發攣縮！把 `MAS 2` 跟 `PROM DF -5°` 並排寫出，就能用 `related to` 寫清神經高張與結構緊繃關聯。',
-        en: 'Clinical Pearl: Never report MAS 2 in isolation—always pair it with slow PROM so the Problem List distinguishes neural vs. structural stiffness.',
+        zh: '病歷寫作檢查點：只寫「右小腿 MAS 2」卻漏寫慢拉 `PROM`（R2）與**膝關節測試姿勢（0° 伸直 vs. 90° 屈曲）**，指導老師無法判斷究竟有沒有次發攣縮！並排紀錄 `R1 / R2` 與膝姿勢，才能用 `due to` / `related to` 寫清神經與結構機轉。',
+        en: 'Clinical Pearl: Never report MAS 2 in isolation—pair with slow PROM (R2) and specify knee position (0° extended vs. 90° flexed) so the Problem List distinguishes neural vs. structural stiffness.',
       },
       pgyInsight: {
-        zh: 'PGY 學術與實證補充（Modified Tardieu ＋ Harvey 2017 Cochrane）：① MAS 本身僅測 1 秒阻力分數而不紀錄角度，文獻上正式紀錄「V1 慢拉 R2 vs. V3 快拉 R1」差角的工具為 Modified Tardieu Scale（MTS）；② 依 Harvey et al. (2017) Cochrane 綜論，單純短中期常規被動拉筋對神經性攣縮的長期 ROM 改善非常有限，故臨床宜將慢速牽拉／副木作為擺位輔助，並整合主動承重訓練、系列石膏或 BoNT-A 跨專業共管！',
-        en: 'PGY Evidence Note (MTS & Harvey 2017 Cochrane): Quantifying slow R2 vs. fast R1 catch angle stems from the Modified Tardieu Scale; per Harvey et al. (2017), routine short-term passive stretch alone adds minimal lasting ROM gain in neurological contractures—integrate active loading, serial casting, or BoNT-A.',
+        zh: 'PGY 實證補充（Patrick & Ada 2006 · Fleuren 2010 · Harvey 2017 · Silfverskiöld 限制）：① Patrick & Ada (2006) 與 Fleuren et al. (2010) 證實 MAS 無法分離攣縮與痙攣，研究與精準評估建議採用 MTS（`R2 − R1`）；② Harvey et al. (2017) Cochrane（49 篇 RCT）指出常規被動拉筋、擺位與副木對神經性攣縮之長期 ROM、痙攣與疼痛皆無具臨床意義的改善（約 1–2°）；③ 選擇性脛神經阻斷研究亦提示，傳統 Silfverskiöld 測試在中風動態痙攣來源辨識上效度有限，但作為靜態 `R2` PROM 的標準姿勢紀錄仍不可或缺。',
+        en: 'PGY Evidence Note: Patrick & Ada (2006) and Fleuren et al. (2010) show MAS is confounded by contracture, favoring MTS (R2−R1). Harvey et al. (2017, 49 RCTs) found routine stretch/splinting produces no clinically important lasting gain (1–2°). Diagnostic nerve block studies also question Silfverskiöld validity for mapping spastic muscle overactivity post-stroke, though documenting knee angle remains essential for standardized static R2.',
       },
     },
     assessmentToolIds: ['brunnstrom_mas', 'mmt_prom', 'dtr'],
     references: [
       {
         citation:
+          'Patrick E & Ada L (2006). Clin Rehabil, 20(2):173–175; Fleuren JFM et al. (2010). J Neurol Neurosurg Psychiatry, 81(1):46–52.',
+        note: {
+          zh: '證實 MAS 受次發性攣縮干擾易偽陽性高估，而 Tardieu Scale (R1/R2) 可有效區分神經痙攣與攣縮。',
+          en: 'Demonstrates Ashworth/MAS is confounded by contracture whereas Tardieu R1/R2 differentiates spasticity from contracture.',
+        },
+      },
+      {
+        citation:
           'Gracies JM et al. (2010). Arch Phys Med Rehabil (Tardieu R1/R2); Harvey LA et al. (2017). Stretch for the treatment and prevention of contractures. Cochrane Database Syst Rev, CD007455.',
         note: {
-          zh: '證實比較快速與慢速角度（R1 vs. R2）之信效度，並界定單純被動牽拉對神經攣縮之實證限制。',
-          en: 'Validates R1 vs. R2 fast-slow angle comparison and defines evidence limits of standalone passive stretch for contractures.',
+          zh: '標準化 MTS V1/V3 與 R1/R2 評估流程，並以 49 篇 RCT 界定常規被動牽拉／副木對神經攣縮之實證限制。',
+          en: 'Standardizes MTS V1/V3 (R1/R2) testing and defines Cochrane evidence limits of routine stretch/splinting.',
         },
       },
       {
@@ -378,35 +386,35 @@ export const CH2_LESSONS: LessonDefinition[] = [
       },
     ],
     simulationNote: {
-      zh: '實證依據：快／慢速度差異反映動態牽張反射與靜態結締組織長度為臨床實證原則；左側測角角度與卡頓點為教學情境設定值。',
-      en: 'Evidence: Fast vs. slow stretch mechanics reflect neural vs. structural stiffness; specific joint angles are teaching vignettes.',
+      zh: '實證依據：雙速 MTS（R1/R2）鑑別與 MAS 侷限出自實證文獻；左側測角角度與卡頓點（膝伸直 0°）為教學情境設定值。',
+      en: 'Evidence: Dual-speed MTS (R1/R2) differentiation and MAS caveats reflect clinical evidence; angles (knee 0°) are teaching vignettes.',
     },
     tryItActions: [
       {
         id: 'pheno_pure_spast',
-        label: { zh: '表型 ①：純神經高張（慢拉可全開）', en: '① Pure Spasticity' },
+        label: { zh: '表型 ①：純神經高張（R2−R1 = 20°）', en: '① Pure Spasticity' },
         badge: 'PRIMARY',
         description: {
-          zh: '快拉 -10° 卡住（MAS 2），切換慢速牽拉仍可順開至 +10° 正常角度。',
-          en: 'Fast stretch catches at -10° (MAS 2), but slow stretch reaches full +10°.',
+          zh: 'V3 快拉 -10° 卡住（X = 2），切換 V1 慢拉可開至 +10° 步態需求角（正常 0–20°）。',
+          en: 'V3 fast catch at -10° (X = 2), slow V1 reaches +10° (gait demand; normal 0–20°).',
         },
       },
       {
         id: 'pheno_contracture',
-        label: { zh: '表型 ②：純次發攣縮（快慢卡死 -10°）', en: '② Pure Contracture' },
+        label: { zh: '表型 ②：純次發攣縮（R2−R1 = 0°）', en: '② Pure Contracture' },
         badge: 'SECONDARY',
         description: {
-          zh: '不管快拉還是慢拉都停在同一個 -10° 硬性終末感覺，代表問題已是結構緊繃。',
-          en: 'Both fast and slow stretches halt at -10° firm end-feel—structural tightness.',
+          zh: 'MTS X = 0，快慢拉皆停於 -10° 硬性終末感覺（註：單用 MAS 反而易偽陽性高估！）。',
+          en: 'MTS X = 0 with fast & slow halting at -10° firm end-feel (MAS alone may overestimate!).',
         },
       },
       {
         id: 'pheno_mixed_slow',
-        label: { zh: '表型 ③：混合型 ＋ 驗證慢拉極限 (-5°)', en: '③ Mixed + Slow Check' },
+        label: { zh: '表型 ③：混合型 ＋ 驗證 V1 慢拉 (-5°)', en: '③ Mixed + Slow Check' },
         badge: 'MIXED',
         description: {
-          zh: '快拉先在 -15° 出現 MAS 2 卡頓，慢速拉到底仍停在 -5°（PROM 受限），須同時啟動雙軌處方！',
-          en: 'Fast catch at -15° (MAS 2) AND slow limit at -5°—requiring dual-track management.',
+          zh: 'V3 快拉於 -15° 卡頓（X = 2），V1 慢拉仍停在 -5°（R2−R1 = 10°），須啟動雙軌處方！',
+          en: 'V3 catch at -15° (X = 2) AND V1 limit at -5° (R2−R1 = 10°)—requiring dual-track management.',
         },
       },
     ],
@@ -415,19 +423,19 @@ export const CH2_LESSONS: LessonDefinition[] = [
         type: 'lab_verify',
         id: 'ch2_q3_lab',
         prompt: {
-          zh: '【測角互動題】請在左側工作台切換至「③ 混合型：神經高張 ＋ 次發攣縮」，並點擊「🐢 慢速持續 (測 PROM)」確認該個案慢拉後的實際關節活動度極限（-5°），再點驗證！',
-          en: '[Goniometer Lab] Select "③ Mixed: Neural Spasticity + Secondary Contracture" and test "Slow Stretch (PROM)" to expose the -5° structural limit, then verify!',
+          zh: '【測角互動題】請在左側工作台切換至「③ 混合型：神經高張 ＋ 次發攣縮」，並點擊「🐢 V1 極慢拉 (測 R2 / PROM)」確認該個案慢拉後的實際關節活動度極限（-5°），再點驗證！',
+          en: '[Goniometer Lab] Select "③ Mixed: Neural Spasticity + Secondary Contracture" and test "V1 Slow Stretch (R2 / PROM)" to expose the -5° structural limit, then verify!',
         },
         targetHint: {
-          zh: '目標條件：③ 混合型表型 ＋ 🐢 慢速持續 (測 PROM)',
-          en: 'Target: Mixed Phenotype + Slow Stretch (PROM)',
+          zh: '目標條件：③ 混合型表型 ＋ 🐢 V1 極慢拉 (測 R2 / PROM)',
+          en: 'Target: Mixed Phenotype + V1 Slow Stretch (R2 / PROM)',
         },
         checkKey: 'ch2_unit3_mixed_mas_prom',
         rationale: {
-          zh: '驗證成功！只有用「慢速」繞開 Ia 反射後仍卡在 -5°，才能證明他同時合併次發性腓腸肌縮短，而不只是神經反射敏感。',
-          en: 'Verified! Slow stretch bypasses velocity-dependent reflex catch, exposing the true -5° structural deficit.',
+          zh: '驗證成功！只有用「V1 極慢速」繞開速度相依 Ia 反射後仍卡在 -5°（且與 R1 -15° 相差 10°），才能同時證明合併原發神經高張與次發性腓腸肌縮短。',
+          en: 'Verified! Slow V1 bypasses velocity-dependent reflex catch, exposing both the -5° structural deficit and the 10° dynamic spasticity angle.',
         },
-        conceptTag: { zh: 'Ch2：快拉 MAS vs. 慢拉 PROM 混合型判定', en: 'Ch2: Mixed MAS & PROM Differentiation' },
+        conceptTag: { zh: 'Ch2：雙速 MTS (R1/R2) 混合型判定', en: 'Ch2: Mixed MTS R1/R2 Differentiation' },
       },
       {
         type: 'audit',
@@ -438,31 +446,31 @@ export const CH2_LESSONS: LessonDefinition[] = [
         },
         noteRows: {
           O: {
-            zh: '站立承重右腳跟懸空離地 2 cm；右踝快拉呈 MAS 2、DTR 3+；治療師以極慢速持續測量右踝背屈 PROM 僅達 -5°（堅實終末感覺）。',
-            en: 'Right heel 2 cm off floor in stance; fast MAS 2, DTR 3+; slow sustained ankle DF PROM reaches only -5° (firm end-feel).',
+            zh: '站立承重右腳跟懸空離地 2 cm；膝伸直 0° 下測右踝：MTS V3 R1 -15° (X=2)、臨床 MAS 2、DTR 3+；V1 極慢速持續測量 R2 PROM 僅達 -5°（堅實終末感覺，R2−R1 = 10°）。',
+            en: 'Right heel 2 cm off floor in stance; knee 0° ankle test: MTS V3 R1 -15° (X=2), MAS 2, DTR 3+; slow V1 R2 PROM only -5° (firm end-feel, R2−R1 = 10°).',
           },
           Problem: {
             zh: '站立無法全足掌踩平承重 due to 右腓腸肌僅有單純神經反射敏感（MAS 2），關節軟組織長度完全正常，無任何次發性攣縮。',
             en: 'Heel-off due to pure neural reflex sensitivity (MAS 2) with completely normal soft-tissue length and no secondary tightness.',
           },
           Goal: {
-            zh: '3 週內將右踝 DF PROM 拉回 ≥0°，且能於治療室雙腳對稱踩平承重站立 3 分鐘。',
-            en: 'In 3 wks, restore ankle DF PROM ≥0° and achieve flat symmetrical stance for 3 min.',
+            zh: '3 週內搭配適當輔具／跨專業評估改善右踝功能性背屈至 ≥0°，且能於治療室雙腳對稱踩平承重站立 3 分鐘。',
+            en: 'In 3 wks, improve functional ankle DF ≥0° (with adjunct/interprofessional care as indicated) and achieve flat symmetrical stance for 3 min.',
           },
           Plan: {
-            zh: '低強度持續牽拉小腿（針對緊繃）＋承重抑制張力與對稱站姿練習＋夜間副木擺位。',
-            en: 'Prolonged calf stretch + weight-bearing tone inhibition + night resting splint.',
+            zh: '分級承重控制與主動背屈步態訓練（針對動態高張與無力）＋ 擺位／副木作次發緊繃輔助（並評估是否需 AFO／BoNT-A 或短期系列石膏處理 R2 -5°）。',
+            en: 'Graded weight-bearing & active DF gait training + positioning/splinting as an adjunct for tightness (evaluate AFO/BoNT-A or short-term serial casting for R2 -5°).',
           },
         },
         brokenRow: 'Problem',
         fixOptions: [
           {
-            zh: '應依 O 欄慢拉 PROM -5° 修正為「混合型」：站立無法平貼足跟且承重不穩 due to 動態姿勢控制不足與右踝背屈角度受限；姿勢控制分析：動態姿勢控制不足 due to 原發神經高張（MAS 2, DTR 3+）；損傷關聯：右踝背屈角度受限（ROM limitation） related to 次發性腓腸肌短縮緊繃（PROM DF -5°），才會與 Goal/Plan 的牽拉及副木呼應',
-            en: 'Revise to Mixed phenotype per slow PROM -5°: heel-off & stance instability due to impaired dynamic postural control & limited DF ROM; postural control deficit due to primary MAS 2/DTR 3+, and DF ROM limitation related to secondary gastroc shortening/tightness (PROM -5°) aligning with stretching/splinting',
+            zh: '應依 O 欄慢拉 R2 PROM -5° 修正為「混合型」：站立無法平貼足跟且承重不穩 due to 動態姿勢控制不足與右踝背屈角度受限；姿勢控制分析：動態姿勢控制不足 due to 原發神經高張（MTS R1 -15°, R2−R1 = 10°; DTR 3+）；損傷關聯：右踝背屈角度受限（ROM limitation） related to 次發性腓腸肌短縮緊繃（膝伸直 0° R2 PROM -5°），才會與 Goal/Plan 呼應',
+            en: 'Revise to Mixed phenotype per slow R2 PROM -5°: heel-off & stance instability due to impaired dynamic postural control & limited DF ROM; postural control deficit due to primary spasticity (R1 -15°, R2−R1 = 10°; DTR 3+), and DF ROM limitation related to secondary gastroc shortening (knee 0° R2 PROM -5°) aligning with Goal/Plan',
           },
           {
-            zh: '將 Goal 的「PROM ≥0°」與 Plan 的牽拉全部刪除',
-            en: 'Delete PROM Goal and all stretching from Plan',
+            zh: '將 Goal 的「功能性背屈 ≥0°」與 Plan 的次發緊繃處置全部刪除',
+            en: 'Delete functional DF Goal and all secondary tightness management from Plan',
           },
           {
             zh: '改成寫成「左側小腦失調」',
@@ -471,10 +479,10 @@ export const CH2_LESSONS: LessonDefinition[] = [
         ],
         correctFixIndex: 0,
         rationale: {
-          zh: 'O 欄明明已經量出慢拉 PROM 只有 -5°（堅實終末感覺），Problem 卻否認次發性緊繃，讓底下的持續牽拉與副木顯得莫名其妙！修正後全鏈條才前後呼應。',
-          en: 'Objective data clearly show -5° structural tightness on slow PROM—Problem must reflect both primary MAS and secondary contracture.',
+          zh: 'O 欄明明已在膝伸直 0° 下量出慢拉 R2 PROM 只有 -5°（堅實終末感覺，R2−R1 = 10°），Problem 卻否認次發性緊繃，導致前後斷鏈！修正後全鏈條才一致且符合現代實證。',
+          en: 'Objective data clearly show knee-0° slow R2 PROM of -5° (R2−R1 = 10°)—Problem must reflect both primary spasticity and secondary contracture.',
         },
-        conceptTag: { zh: 'Ch2：Problem 漏列慢拉 PROM 次發緊繃', en: 'Ch2: Aligning MAS & Slow PROM in Problem' },
+        conceptTag: { zh: 'Ch2：Problem 漏列慢拉 R2 次發緊繃', en: 'Ch2: Aligning MTS R1/R2 in Problem' },
       },
     ],
   },

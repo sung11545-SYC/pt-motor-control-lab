@@ -21,6 +21,7 @@ const PHENOTYPE_DATA: Record<
     badge: string;
     fastCatchDeg: number;
     slowEndDeg: number;
+    spasticityAngle: number;
     masScore: string;
     promLabel: string;
     problemZh: string;
@@ -33,12 +34,15 @@ const PHENOTYPE_DATA: Record<
     badge: 'PRIMARY ONLY',
     fastCatchDeg: -10,
     slowEndDeg: 10,
-    masScore: 'MAS 2（1 秒標準牽拉多數 ROM 阻抗明顯、仍可推動；快拉卡頓角 -10°）',
-    promLabel: 'PROM DF +10°（慢拉可達正常！）',
+    spasticityAngle: 20,
+    masScore:
+      'MTS V3：R1 = -10°（X = 2 卡頓後放鬆）；R2−R1 = 20°（臨床 1 秒 MAS ≈ 2）',
+    promLabel:
+      'MTS V1 / PROM：R2 = DF +10°（膝伸直 0°，已達步態最低需求；正常 0–20°）',
     problemZh:
-      'Problem：① 功能受限：擺盪期垂足／行走易絆倒 due to 踝動態控制不足；② 損傷分析：踝動態背屈控制不足 due to 速度相依神經高張（MAS 2, DTR 3+）與背屈肌力不足，尚無次發軟組織短縮（慢拉 PROM +10°）。',
+      'Problem：① 功能受限：擺盪期垂足／行走易絆倒 due to 踝動態控制不足；② 損傷分析：踝動態背屈控制不足 due to 速度相依神經高張（MTS R1 -10° / R2 +10°, R2−R1 = 20°; DTR 3+）與背屈肌力不足，尚無次發軟組織短縮（慢拉 R2 PROM +10°）。',
     planZh:
-      'Plan：以承重抑制張力、誘發主動背屈與步態訓練為主（不須以強迫大角度牽拉為主軸）。',
+      'Plan：以分級承重控制、誘發主動背屈與任務導向步態訓練為主（注意軸向承重本身可能誘發蹠屈反射，須監測腳跟貼地品質）；不須以強迫大角度被動牽拉為主軸。',
   },
   pure_contracture: {
     nameZh: '② 純次發性攣縮（無明顯神經高張）',
@@ -46,12 +50,15 @@ const PHENOTYPE_DATA: Record<
     badge: 'SECONDARY ONLY',
     fastCatchDeg: -10,
     slowEndDeg: -10,
-    masScore: 'MAS 0（無速度相依卡頓）',
-    promLabel: 'PROM DF -10°（快慢都在 -10° 硬卡死！）',
+    spasticityAngle: 0,
+    masScore:
+      'MTS V3：X = 0（無速度相依卡頓／陣攣），R1 = -10°；R2−R1 = 0° ⚠️ 單用 MAS 易因結構僵硬偽陽性高估（Patrick & Ada, 2006）',
+    promLabel:
+      'MTS V1 / PROM：R2 = DF -10°（膝伸直 0°，快慢皆止於同一堅實終末感覺）',
     problemZh:
-      'Problem：① 功能受限：站立足跟無法平貼地面 due to 右踝背屈角度受限（ROM limitation）；② 損傷關聯：右踝背屈角度受限（body function） related to 次發性腓腸肌／跟腱短縮緊繃（PROM DF -10°, body structure），非速度相依神經高張所致。',
+      'Problem：① 功能受限：站立足跟無法平貼地面 due to 右踝背屈角度受限（ROM limitation）；② 損傷關聯：右踝背屈角度受限（body function） related to 次發性腓腸肌／跟腱短縮緊繃（膝伸直 0° 下 R1 = R2 = -10°, R2−R1 = 0°, body structure），非速度相依神經高張所致。',
     planZh:
-      'Plan：擺位／副木或系列石膏（Serial casting）搭配主動承重與任務導向伸展（依 Harvey 2017 Cochrane 實證，單純短時被動拉筋對長期 ROM 改善有限，須整合功能承重或跨專業處置）！',
+      'Plan：依 Harvey (2017) Cochrane 綜論，常規短時被動拉筋與副木對神經攣縮之長期 ROM 改善非常有限（僅 1–2°）；應以主動功能與承重任務為主，必要時評估 AFO 生物力學支持或短期系列石膏等跨專業處置（被動擺位／副木僅作輔助保護）。',
   },
   mixed: {
     nameZh: '③ 混合型：神經高張 ＋ 次發攣縮',
@@ -59,12 +66,15 @@ const PHENOTYPE_DATA: Record<
     badge: 'DUAL MECHANISM',
     fastCatchDeg: -15,
     slowEndDeg: -5,
-    masScore: 'MAS 2（1 秒標準牽拉明顯阻抗仍可推動；快拉先於 -15° 出現動態卡頓）',
-    promLabel: 'PROM DF -5°（慢拉到底仍差 5° 才到 0°！）',
+    spasticityAngle: 10,
+    masScore:
+      'MTS V3：R1 = -15°（X = 2 早期動態卡頓）；R2−R1 = 10°（臨床 1 秒 MAS ≈ 2）',
+    promLabel:
+      'MTS V1 / PROM：R2 = DF -5°（膝伸直 0°，慢拉到底仍差 5° 才到 0°！）',
     problemZh:
-      'Problem：① 功能受限：站起與步態承重不對稱且右腳跟懸空 due to 動態姿勢控制不足（multisystem）與右踝背屈角度受限；② 姿勢控制分析：動態姿勢控制不足 due to 右下肢無力與原發性腓腸肌神經高張（MAS 2, DTR 3+）；③ 損傷關聯：右踝背屈角度受限（ROM limitation） related to 次發性腓腸肌短縮緊繃（PROM DF -5°）。',
+      'Problem：① 功能受限：站起與步態承重不對稱且右腳跟懸空 due to 動態姿勢控制不足（multisystem）與右踝背屈角度受限；② 姿勢控制分析：動態姿勢控制不足 due to 右下肢無力與原發性腓腸肌神經高張（MTS R1 -15° / R2 -5°, R2−R1 = 10°; DTR 3+）；③ 損傷關聯：右踝背屈角度受限（ROM limitation） related to 次發性腓腸肌短縮緊繃（膝伸直 0° PROM DF -5°）。',
     planZh:
-      'Plan（雙軌並進）：慢速持續擺位／副木或必要時搭配系列石膏／BoNT-A 處理次發緊繃（PROM -5°→0°），並以承重起坐與主動步態訓練控制神經高張！',
+      'Plan（雙軌並進）：以主動承重起坐、背屈誘發與任務導向步態訓練控制動態高張；針對次發結構緊繃（PROM -5°），常規拉筋／副木僅作擺位輔助，若明顯阻礙功能則評估 AFO 支持、BoNT-A 或短期系列石膏等跨專業處置。',
   },
 };
 
@@ -90,7 +100,7 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-2.5">
         <div>
           <span className="font-mono text-[10px] font-bold tracking-wider text-[#7b8696]">
-            BEDSIDE DIFFERENTIATION · FAST STRETCH (MAS) vs. SLOW STRETCH (PROM)
+            BEDSIDE DIFFERENTIATION · MODIFIED TARDIEU (V3 R1 vs. V1 R2) · MAS CAVEAT
           </span>
           <h3 className="mt-0.5 text-sm font-extrabold text-[#1a2332]">
             {languageMode === 'en' ? data.nameEn : data.nameZh}
@@ -139,61 +149,99 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
             <button
               type="button"
               onClick={() => onChangeTestSpeed('fast_mas')}
-              className={`rounded-lg border px-2 py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold leading-snug transition ${
                 testSpeed === 'fast_mas'
                   ? 'border-[#dc2626] bg-[#dc2626] text-white'
                   : 'border-[#dcd4c3] bg-[#f7f4ec] text-[#334155] hover:bg-[#efeae0]'
               }`}
             >
-              ⚡ 1 秒標準／快拉 (MAS · R1)
+              ⚡ V3 極快拉 (測 R1 · X)
             </button>
             <button
               type="button"
               onClick={() => onChangeTestSpeed('slow_prom')}
-              className={`rounded-lg border px-2 py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold leading-snug transition ${
                 testSpeed === 'slow_prom'
                   ? 'border-[#4f46e5] bg-[#4f46e5] text-white'
                   : 'border-[#dcd4c3] bg-[#f7f4ec] text-[#334155] hover:bg-[#efeae0]'
               }`}
             >
-              🐢 慢速持續 (測 PROM)
+              🐢 V1 極慢拉 (測 R2 / PROM)
             </button>
           </div>
 
-          <svg viewBox="0 0 260 185" className="my-1 w-full max-w-[250px]" aria-label="Ankle Goniometer">
-            <rect x="6" y="6" width="248" height="173" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
-            {/* Target 0 deg and +10 deg reference */}
-            <line x1="100" y1="120" x2="215" y2="120" stroke="#94a3b8" strokeDasharray="4 3" />
-            <text x="218" y="123" fontSize="8.5" fontWeight="bold" fill="#64748b">
-              0°
+          <svg viewBox="0 0 280 205" className="my-1 w-full max-w-[275px]" aria-label="Ankle Goniometer">
+            <rect x="6" y="6" width="268" height="193" rx="10" fill="#f7f4ec" stroke="#e6dfce" />
+
+            {/* Top dynamic angle title */}
+            <text x="140" y="25" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
+              {testSpeed === 'fast_mas' ? '⚡ V3 快拉動態卡頓角 (R1)：' : '🐢 V1 慢拉極限角 (R2 / PROM)：'}
+              {currentDeg > 0 ? `+${currentDeg}°` : `${currentDeg}°`}
             </text>
-            <line x1="100" y1="120" x2="205" y2="101" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.55" />
-            <text x="208" y="101" fontSize="8" fontWeight="bold" fill="#0f766e">
-              +10° 正常
+
+            {/* Target 0° neutral and +10° gait demand reference */}
+            <line x1="94" y1="118" x2="210" y2="118" stroke="#94a3b8" strokeDasharray="4 3" />
+            <text x="215" y="121" fontSize="7.6" fontWeight="bold" fill="#64748b">
+              0° 中立
             </text>
+            <line x1="94" y1="118" x2="206" y2="98" stroke="#0d9488" strokeDasharray="3 3" strokeOpacity="0.6" />
+            <text x="211" y="99" fontSize="7.3" fontWeight="bold" fill="#0f766e">
+              +10° 步態需求
+            </text>
+
+            {/* Ghost paired angle line when R2 - R1 > 0 to visualize spasticity angle gap */}
+            {data.spasticityAngle > 0 && (
+              <g
+                transform={`rotate(${-(testSpeed === 'fast_mas' ? data.slowEndDeg : data.fastCatchDeg)} 94 118)`}
+                opacity="0.38"
+              >
+                <line
+                  x1="94"
+                  y1="118"
+                  x2="180"
+                  y2="118"
+                  stroke={testSpeed === 'fast_mas' ? '#4f46e5' : '#dc2626'}
+                  strokeWidth="4"
+                  strokeDasharray="4 3"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
 
             {/* Lower Leg (Tibia) */}
-            <line x1="100" y1="36" x2="100" y2="120" stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
+            <line x1="94" y1="42" x2="94" y2="118" stroke="#1a2332" strokeWidth="10" strokeLinecap="round" />
 
-            {/* Rotated Foot */}
-            <g transform={`rotate(${svgRotDeg} 100 120)`}>
+            {/* Active Rotated Foot */}
+            <g transform={`rotate(${svgRotDeg} 94 118)`}>
               <line
-                x1="100"
-                y1="120"
-                x2="188"
-                y2="120"
+                x1="94"
+                y1="118"
+                x2="180"
+                y2="118"
                 stroke={currentDeg < 0 ? '#dc2626' : '#0d9488'}
                 strokeWidth="9"
                 strokeLinecap="round"
               />
-              <circle cx="188" cy="120" r="5" fill={currentDeg < 0 ? '#dc2626' : '#0d9488'} />
+              <circle cx="180" cy="118" r="5" fill={currentDeg < 0 ? '#dc2626' : '#0d9488'} />
             </g>
 
-            <circle cx="100" cy="120" r="6" fill="#d97706" />
+            {/* Ankle joint pivot */}
+            <circle cx="94" cy="118" r="6" fill="#d97706" />
 
-            <text x="130" y="24" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1a2332">
-              {testSpeed === 'fast_mas' ? '⚡ 快拉動態卡頓角 (R1 概念)：' : '🐢 慢拉極限角 (PROM / R2)：'}
-              {currentDeg > 0 ? `+${currentDeg}°` : `${currentDeg}°`}
+            {/* Bottom reference & spasticity angle bar */}
+            <rect x="14" y="168" width="252" height="23" rx="6" fill="#ede7d9" />
+            <text x="22" y="182.5" fontSize="7.3" fontWeight="bold" fill="#4e5b6e">
+              膝伸直 0° 測試 · 正常 PROM 0–20°
+            </text>
+            <text
+              x="258"
+              y="182.5"
+              textAnchor="end"
+              fontSize="7.8"
+              fontWeight="bold"
+              fill={data.spasticityAngle > 0 ? '#b91c1c' : '#3730a3'}
+            >
+              痙攣角 R2−R1 = {data.spasticityAngle}°
             </text>
           </svg>
 
@@ -206,18 +254,18 @@ export const MasVsPromCanvas: React.FC<MasVsPromCanvasProps> = ({
 
         {/* Comparison Readout + Problem/Plan */}
         <div className="flex flex-col justify-between gap-2 md:col-span-7">
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
             <div className="rounded-xl border border-[#dc2626]/40 bg-[#dc2626]/8 p-2.5">
               <div className="font-mono text-[10px] font-bold text-[#b91c1c]">
-                ⚡ 快拉 MAS 結果
+                ⚡ V3 極快拉 (MTS R1·X) ＆ MAS 對照
               </div>
-              <div className="mt-1 font-bold text-[#7f1d1d]">{data.masScore}</div>
+              <div className="mt-1 font-bold leading-relaxed text-[#7f1d1d]">{data.masScore}</div>
             </div>
             <div className="rounded-xl border border-[#4f46e5]/40 bg-[#eef2ff] p-2.5">
               <div className="font-mono text-[10px] font-bold text-[#3730a3]">
-                🐢 慢拉 PROM 結果
+                🐢 V1 極慢拉 (MTS R2 / PROM)
               </div>
-              <div className="mt-1 font-bold text-[#312e81]">{data.promLabel}</div>
+              <div className="mt-1 font-bold leading-relaxed text-[#312e81]">{data.promLabel}</div>
             </div>
           </div>
 
